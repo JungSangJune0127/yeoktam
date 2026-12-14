@@ -7191,6 +7191,15 @@
   /* 위쪽 데이터는 직접 쓴 HTML(<b> 등)이라 raw()로 그대로 넣습니다. */
   function raw(s) { return String(s); }
 
+  /* 받침에 따라 '은/는'을 고릅니다 — '경주은(는)' 같은 어색한 표기를 피합니다 */
+  function josaEun(word) {
+    var t = String(word || '');
+    if (!t) return '은';
+    var code = t.charCodeAt(t.length - 1);
+    if (code < 0xAC00 || code > 0xD7A3) return '은';
+    return ((code - 0xAC00) % 28) ? '은' : '는';
+  }
+
   function eraById(id) {
     for (var i = 0; i < ERAS.length; i++) if (ERAS[i].id === id) return ERAS[i];
     return ERAS[0];
@@ -7339,8 +7348,8 @@
       var readyN = erasFor(state.city).length;
       eraNote = '<span class="chip-note">' +
         (readyN > 1
-          ? esc(cityNow.name) + '은(는) ' + readyN + '개 시대 코스가 있어요'
-          : esc(cityNow.name) + '은(는) ' + esc(eraById(cityNow.era).label) + ' 코스만 있어요') +
+          ? esc(cityNow.name) + josaEun(cityNow.name) + ' ' + readyN + '개 시대 코스가 있어요'
+          : esc(cityNow.name) + josaEun(cityNow.name) + ' ' + esc(eraById(cityNow.era).label) + ' 코스만 있어요') +
         '</span>';
     }
     $('#eraChips').innerHTML = eraHtml + eraNote;
@@ -8003,7 +8012,7 @@
         } else {
           var repEra = eraById(cityById(state.city).era);
           state.era = repEra.id;
-          msg = cityById(state.city).name + '은(는) ' + eraById(id).label + ' 코스를 준비 중이에요 — ' + repEra.label + ' 코스로 보여 드릴게요';
+          msg = cityById(state.city).name + josaEun(cityById(state.city).name) + ' ' + eraById(id).label + ' 코스를 준비 중이에요 — ' + repEra.label + ' 코스로 보여 드릴게요';
         }
       } else if (kind === 'group' || kind === 'mood') {
         state[kind] = id;
