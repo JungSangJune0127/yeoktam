@@ -5,6 +5,24 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <meta name="theme-color" content="#FBF4E6" />
 <title>역탐 — 그때 그곳, 역사탐험</title>
+<meta name="description" content="아이와 떠나는 13개 도시 역사 여행 · 3분 옛날이야기 · 근처 맛집·숙소 한 번에" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="역탐" />
+<meta property="og:locale" content="ko_KR" />
+<meta property="og:title" content="역탐 — 그때 그곳, 역사탐험" />
+<meta property="og:description" content="아이와 떠나는 13개 도시 역사 여행 · 3분 옛날이야기 · 근처 맛집·숙소 한 번에" />
+<meta property="og:url" content="https://jungsangjune0127.github.io/yeoktam/" />
+<meta property="og:image" content="https://jungsangjune0127.github.io/yeoktam/og-image.png" />
+<meta property="og:image:type" content="image/png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="한옥 지붕과 석탑, 아이들과 함께 걷는 역사 여행 일러스트" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="역탐 — 그때 그곳, 역사탐험" />
+<meta name="twitter:description" content="아이와 떠나는 13개 도시 역사 여행 · 3분 옛날이야기 · 근처 맛집·숙소 한 번에" />
+<meta name="twitter:image" content="https://jungsangjune0127.github.io/yeoktam/og-image.png" />
+<link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+<link rel="apple-touch-icon" href="./apple-touch-icon.png" />
 <style>
   :root {
     --paper: #FBF4E6;
@@ -134,6 +152,31 @@
   .dancheong i:nth-child(2) { background: var(--gold); }
   .dancheong i:nth-child(3) { background: var(--blue); }
   .dancheong i:nth-child(4) { background: var(--giwa); }
+
+  /* 헤더 우측 공유 버튼 */
+  .share-btn {
+    position: absolute; top: 0; right: 0;
+    display: inline-flex; align-items: center; justify-content: center; gap: 3px;
+    min-height: 30px; padding: 0 10px;
+    font-family: inherit; font-size: 11.5px; font-weight: 800; letter-spacing: -0.01em;
+    color: var(--giwa); background: var(--card);
+    border: 1px solid var(--line); border-radius: 999px;
+    box-shadow: var(--shadow-sm); cursor: pointer;
+    transition: transform .1s ease;
+  }
+  .share-btn:active { transform: scale(0.96); }
+  .share-btn .ic { font-size: 11px; }
+
+  /* 푸터 문의 링크 */
+  .contact-link {
+    display: inline-flex; align-items: center; gap: 4px;
+    margin-top: 7px; padding: 5px 11px;
+    font-size: 11px; font-weight: 800;
+    color: var(--giwa); background: var(--card);
+    border: 1px solid var(--line); border-radius: 999px;
+    text-decoration: none; cursor: pointer;
+  }
+  .contact-link:active { transform: scale(0.98); }
 
   /* ---------- filter bar ---------- */
   .filters {
@@ -971,6 +1014,7 @@
   <header class="hero">
     <div class="tile-roof" aria-hidden="true"></div>
     <div class="hero-inner">
+      <button class="share-btn" id="shareBtn" type="button" aria-label="역탐 링크 공유하기"><span class="ic" aria-hidden="true">🔗</span>공유</button>
       <h1 id="heroTitle">역탐</h1>
       <p class="hero-sub" id="heroSub">그때 그곳, 역사탐험</p>
       <p class="hero-course" id="heroCourse">경주 · 신라</p>
@@ -1042,7 +1086,8 @@
       </div>
 
       <footer class="src" id="courseSrc">
-        <b>자료 확인</b> 2026.12.14 · 역탐 v1.3
+        <b>자료 확인</b> 2026.12.14 · 역탐 v1.3<br />
+        <a class="contact-link" href="mailto:lieberion0427@gmail.com?subject=%5B%EC%97%AD%ED%83%90%20%EB%AC%B8%EC%9D%98%5D%20" data-contact>✉️ 오류 제보 · 제휴 문의</a>
       </footer>
     </div>
   </main>
@@ -1073,6 +1118,53 @@
 (function () {
   'use strict';
 
+  /* ============================================================
+     방문자 통계 — 아래 두 ID를 채우면 자동으로 켜집니다.
+     · GA4: analytics.google.com > 관리 > 데이터 스트림 > 웹 스트림의 측정 ID (G-XXXXXXXXXX)
+     · Clarity: clarity.microsoft.com 프로젝트 설정의 Project ID
+     예) window.YEOKTAM_ANALYTICS = { gaId: 'G-ABC123XYZ', clarityId: 'abcdefghij' };
+     ID가 비어 있으면 아무 것도 내려받지 않습니다(미니앱 안에서는 네트워크가 막혀 있어 그대로 꺼져 있음).
+     ============================================================ */
+  window.YEOKTAM_ANALYTICS = { gaId: '', clarityId: '' };
+
+  /* 행동 기록 — ID가 없을 때는 큐에만 담아 두고, 연결되면 한꺼번에 보냅니다 */
+  var ytQueue = [];
+  function trackEvent(name, params) {
+    try {
+      var payload = params || {};
+      if (window.__ytGaOn) { window.gtag('event', name, payload); return; }
+      if (ytQueue.length < 60) ytQueue.push([name, payload]);
+    } catch (e) { }
+  }
+  window.trackEvent = trackEvent;
+
+  (function initAnalytics() {
+    try {
+      var cfg = window.YEOKTAM_ANALYTICS || {};
+      var ga = String(cfg.gaId || '').replace(/\s/g, '');
+      var cl = String(cfg.clarityId || '').replace(/\s/g, '');
+      if (!ga && !cl) return;
+      function addTag(src) {
+        var s = document.createElement('script');
+        s.async = true;
+        s.src = src;
+        (document.head || document.documentElement).appendChild(s);
+      }
+      if (ga) {
+        window.dataLayer = window.dataLayer || [];
+        window.gtag = function () { window.dataLayer.push(arguments); };
+        window.gtag('js', new Date());
+        addTag('https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(ga));
+        window.gtag('config', ga, { anonymize_ip: true, send_page_view: true });
+        window.__ytGaOn = true;
+        while (ytQueue.length) {
+          var q = ytQueue.shift();
+          window.gtag('event', q[0], q[1]);
+        }
+      }
+      if (cl) addTag('https://www.clarity.ms/tag/' + encodeURIComponent(cl));
+    } catch (e) { }
+  })();
   var SEASONS = [
     {
       id: 'autumn', label: '10월 가을', emoji: '🍂',
@@ -8077,7 +8169,8 @@
       $('#courseSrc').innerHTML = '<b>자료 확인</b> 2026.12.14 · 역탐 v1.3<br />' +
         c.src.join('<br />') +
         '<br />가격과 영업시간은 바뀌 수 있어요. 떠나기 전에 한 번 더 확인해 주세요.' +
-        '<br />맛집·숙소 예약과 길찾기는 외부 예약처·지도로 이어지며, 사업자 제휴로 더 넓힐 수 있는 구조입니다.';
+        '<br />맛집·숙소 예약과 길찾기는 외부 예약처·지도로 이어지며, 사업자 제휴로 더 넓힐 수 있는 구조입니다.' +
+        '<br />' + CONTACT_HTML;
     } else {
       $('#heroCourse').innerHTML = (city ? esc(city.name) : '도시') + ' · ' + esc(e.label);
       $('#heroNote').hidden = true;
@@ -8512,6 +8605,7 @@
     tts.i = 0;
     tts.voice = ttsPickVoice();
     tts.on = true;
+    trackEvent('play_story', { spot: spotId, city: state.city, era: state.era });
     ttsSpeakAt(0);
   }
 
@@ -8525,6 +8619,23 @@
   document.addEventListener('click', function (ev) {
     var t = ev.target;
     if (!t || !t.closest) return;
+
+    var shareBtn = t.closest('#shareBtn');
+    if (shareBtn) { shareApp(); return; }
+
+    /* 문의 링크는 메일 앱으로 넘기고, 주소는 클립보드에도 담아 둡니다 */
+    var contactLink = t.closest('[data-contact]');
+    if (contactLink) { contactUs(); return; }
+
+    /* 지도·전화·예약 링크 클릭 */
+    var linkOut = t.closest('.btn-map, .as-map, .book-link');
+    if (linkOut) {
+      trackEvent('click_link', {
+        label: String(linkOut.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 40),
+        view: stack.length ? stack[stack.length - 1].kind : '',
+        city: state.city, era: state.era
+      });
+    }
 
     var reset = t.closest('[data-reset]');
     if (reset) {
@@ -8543,6 +8654,7 @@
       var csId = csBtn.getAttribute('data-course');
       if (state.course === csId) return;
       state.course = csId;
+      trackEvent('switch_course', { course: csId, city: state.city, era: state.era });
       renderAll();
       saveView();
       var csCo = course();
@@ -8563,7 +8675,9 @@
     var chip = t.closest('[data-kind]');
     if (chip) {
       if (chip.hasAttribute('data-eats')) {
-        replaceView({ kind: 'eats', spot: chip.getAttribute('data-eats') });
+        var eatSpot = chip.getAttribute('data-eats');
+        trackEvent('open_eats', { spot: eatSpot, city: state.city, era: state.era, course: state.course });
+        replaceView({ kind: 'eats', spot: eatSpot });
         return;
       }
       var kind = chip.getAttribute('data-kind');
@@ -8596,6 +8710,7 @@
         state.city = id;
         state.era = cityById(id).era;
       }
+      trackEvent('change_filter', { kind: kind, id: id, city: state.city, era: state.era, course: state.course });
       renderChips();
       renderAll();
       saveView();
@@ -8726,6 +8841,8 @@
     if (openBtn) {
       if (!isReady()) return;
       var k = openBtn.getAttribute('data-open');
+      trackEvent(k === 'eats' ? 'open_eats' : (k === 'stays' ? 'open_stays' : 'open_sheet'),
+        { view: k, city: state.city, era: state.era, course: state.course });
       if (k === 'plan') openView({ kind: 'plan' });
       else if (k === 'eats') openView({ kind: 'eats', spot: openBtn.getAttribute('data-for') || 'all' });
       else if (k === 'stays') openView({ kind: 'stays' });
@@ -8739,7 +8856,9 @@
 
     var card = t.closest('[data-spot-open]');
     if (card) {
-      openView({ kind: 'spot', id: card.getAttribute('data-spot-open') });
+      var openSpotId = card.getAttribute('data-spot-open');
+      trackEvent('open_spot', { spot: openSpotId, city: state.city, era: state.era, course: state.course });
+      openView({ kind: 'spot', id: openSpotId });
       return;
     }
 
@@ -8781,12 +8900,83 @@
 
   /* ---------- toast ---------- */
   var toastTimer = null;
-  function toast(msg) {
+  function toast(msg, ms) {
     var t = $('#toast');
     t.textContent = msg;
     t.classList.add('show');
     if (toastTimer) window.clearTimeout(toastTimer);
-    toastTimer = window.setTimeout(function () { t.classList.remove('show'); }, 2100);
+    toastTimer = window.setTimeout(function () { t.classList.remove('show'); }, ms || 2100);
+  }
+
+  /* ---------- 공유 · 문의 ---------- */
+  var SHARE_URL = 'https://jungsangjune0127.github.io/yeoktam/';
+  var SHARE_TITLE = '역탐 — 그때 그곳, 역사탐험';
+  var SHARE_TEXT = '아이와 함께 떠나는 13개 도시 역사 여행·맛집·숙소 코스!';
+  var CONTACT_MAIL = 'lieberion0427@gmail.com';
+  var CONTACT_HREF = 'mailto:' + CONTACT_MAIL + '?subject=%5B%EC%97%AD%ED%83%90%20%EB%AC%B8%EC%9D%98%5D%20';
+  var CONTACT_HTML = '<a class="contact-link" href="' + CONTACT_HREF + '" data-contact>✉️ 오류 제보 · 제휴 문의</a>';
+
+  /* 클립보드 복사 — 막히면 옛 방식(textarea)으로 한 번 더 시도합니다 */
+  function copyText(text, done) {
+    var finished = false;
+    function finish(ok) { if (finished) return; finished = true; if (done) done(!!ok); }
+    try {
+      var nav = window.navigator;
+      if (nav && nav.clipboard && typeof nav.clipboard.writeText === 'function') {
+        var p = nav.clipboard.writeText(text);
+        if (p && typeof p.then === 'function') {
+          p.then(function () { finish(true); }, function () { finish(false); });
+          return;
+        }
+        finish(true);
+        return;
+      }
+    } catch (e) { }
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '-1000px';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = !!(document.execCommand && document.execCommand('copy'));
+      document.body.removeChild(ta);
+      finish(ok);
+    } catch (e2) { finish(false); }
+  }
+
+  function copyShareLink() {
+    copyText(SHARE_URL, function (ok) {
+      toast(ok ? '공유 링크를 복사했어요!' : '아래 주소를 복사해 주세요 — ' + SHARE_URL, ok ? 2100 : 3600);
+    });
+  }
+
+  function shareApp() {
+    trackEvent('share_click', { from: 'header' });
+    try {
+      var nav = window.navigator;
+      if (nav && typeof nav.share === 'function') {
+        var res = nav.share({ title: SHARE_TITLE, text: SHARE_TEXT, url: SHARE_URL });
+        if (res && typeof res.then === 'function') {
+          res.then(function () { trackEvent('share_done'); }, function (err) {
+            if (err && err.name === 'AbortError') return;  /* 공유 창을 그냥 닫은 경우 */
+            copyShareLink();
+          });
+        }
+        return;
+      }
+    } catch (e) { }
+    copyShareLink();
+  }
+
+  function contactUs() {
+    trackEvent('click_contact', { from: 'footer' });
+    copyText(CONTACT_MAIL, function (ok) {
+      toast(ok ? '문의 메일 주소를 복사했어요 · ' + CONTACT_MAIL
+              : '문의 메일 주소 · ' + CONTACT_MAIL, 3600);
+    });
   }
 
   /* ---------- boot ---------- */
