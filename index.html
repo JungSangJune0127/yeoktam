@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <meta name="theme-color" content="#FBF4E6" />
 <title>역탐 — 그때 그곳, 역사탐험</title>
-<meta name="description" content="아이와 떠나는 13개 도시 역사 여행 · 3분 옛날이야기 · 근처 맛집·숙소 한 번에" />
+<meta name="description" content="아이와 떠나는 13개 도시 역사 여행 · 코스 지도 · 3분 옛날이야기 · 근처 맛집·숙소 한 번에" />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="역탐" />
 <meta property="og:locale" content="ko_KR" />
 <meta property="og:title" content="역탐 — 그때 그곳, 역사탐험" />
-<meta property="og:description" content="아이와 떠나는 13개 도시 역사 여행 · 3분 옛날이야기 · 근처 맛집·숙소 한 번에" />
+<meta property="og:description" content="아이와 떠나는 13개 도시 역사 여행 · 코스 지도 · 3분 옛날이야기 · 근처 맛집·숙소 한 번에" />
 <meta property="og:url" content="https://jungsangjune0127.github.io/yeoktam/" />
 <meta property="og:image" content="https://jungsangjune0127.github.io/yeoktam/og-image.png" />
 <meta property="og:image:type" content="image/png" />
@@ -19,7 +19,7 @@
 <meta property="og:image:alt" content="한옥 지붕과 석탑, 아이들과 함께 걷는 역사 여행 일러스트" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="역탐 — 그때 그곳, 역사탐험" />
-<meta name="twitter:description" content="아이와 떠나는 13개 도시 역사 여행 · 3분 옛날이야기 · 근처 맛집·숙소 한 번에" />
+<meta name="twitter:description" content="아이와 떠나는 13개 도시 역사 여행 · 코스 지도 · 3분 옛날이야기 · 근처 맛집·숙소 한 번에" />
 <meta name="twitter:image" content="https://jungsangjune0127.github.io/yeoktam/og-image.png" />
 <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
 <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
@@ -1007,6 +1007,105 @@
   }
   .btn-book:active { transform: scale(0.98); }
 
+  /* ================= v2.1 — 코스 지도 ================= */
+  .map-cta {
+    display: flex; align-items: center; gap: 10px; width: 100%;
+    margin: 0 0 10px; padding: 10px 12px; min-height: 56px;
+    font-family: inherit; text-align: left; cursor: pointer;
+    border-radius: 14px; border: 1px solid var(--line);
+    background: linear-gradient(135deg, var(--card), var(--card-2) 70%);
+    color: var(--ink); box-shadow: var(--shadow-sm);
+    transition: transform .1s ease;
+  }
+  .map-cta:active { transform: scale(0.99); }
+  .map-cta .mc-ic { flex: 0 0 auto; font-size: 20px; line-height: 1; }
+  .map-cta .mc-body { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+  .map-cta .mc-body b { font-size: 13px; font-weight: 900; letter-spacing: -0.01em; }
+  .map-cta .mc-body i {
+    font-style: normal; font-size: 10.5px; color: var(--ink-3);
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .map-cta .mc-go { flex: 0 0 auto; font-size: 16px; font-weight: 900; color: var(--giwa-2); }
+  .map-cta[hidden] { display: none; }
+
+  .map-wrap { margin: 10px 0 0; }
+  .map-wrap .map-info, .map-wrap .map-list, .map-wrap .map-legend, .map-wrap .map-note { max-width: 520px; margin-left: auto; margin-right: auto; }
+  .map-frame {
+    position: relative; border-radius: 16px; overflow: hidden; max-width: 520px; margin: 0 auto;
+    border: 1px solid var(--line); background: var(--card-2);
+    box-shadow: inset 0 0 0 1px var(--line-2);
+  }
+  .map-svg { display: block; width: 100%; height: auto; }
+  .map-svg .m-bg { fill: var(--card-2); }
+  .map-svg .m-grid line { stroke: var(--line); stroke-width: 1; stroke-dasharray: 3 6; opacity: .55; }
+  .map-svg .m-frame { fill: none; stroke: var(--line); stroke-width: 1; }
+  .map-svg .rt-halo { fill: none; stroke: var(--card); stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; opacity: .85; }
+  .map-svg .rt { fill: none; stroke: var(--giwa-2); stroke-width: 2.5; stroke-dasharray: 7 6; stroke-linecap: round; stroke-linejoin: round; }
+  .map-svg .pin-hit { fill: transparent; cursor: pointer; }
+  .map-svg .pin { cursor: pointer; }
+  .map-svg .pin-body { fill: var(--giwa); stroke: var(--card); stroke-width: 2.5; }
+  .map-svg .pin.sel .pin-body { fill: var(--red); }
+  .map-svg .pin-num {
+    fill: var(--on-accent); font-family: 'Jua', 'Pretendard', system-ui, sans-serif;
+    font-size: 12px; font-weight: 900; text-anchor: middle;
+  }
+  .map-svg .pin-ring { stroke: var(--red); stroke-width: 2; opacity: .45; }
+  .map-svg .pin.sel .pin-num { font-size: 12.5px; }
+  .map-svg .m-scale line { stroke: var(--ink-3); stroke-width: 2; }
+  .map-svg .m-scale text { fill: var(--ink-3); font-size: 9.5px; font-weight: 900; text-anchor: middle; }
+  .map-svg .m-north { fill: var(--ink-3); font-size: 10px; font-weight: 900; text-anchor: middle; }
+  .map-svg .m-north-ic { fill: var(--ink-3); }
+
+  .map-legend { margin: 7px 3px 0; font-size: 10px; line-height: 1.55; color: var(--ink-3); }
+  .map-legend b { color: var(--ink-2); font-weight: 900; }
+  .map-note {
+    margin: 9px 0 0; padding: 9px 11px; border-radius: 11px;
+    border: 1px dashed var(--line); background: var(--paper-2);
+    font-size: 11px; line-height: 1.6; color: var(--ink-2);
+  }
+  .map-info {
+    margin: 10px 0 0; padding: 11px 12px; border-radius: 14px;
+    border: 1px solid var(--line); background: var(--card-2);
+  }
+  .map-info .mi-head { display: flex; align-items: flex-start; gap: 9px; }
+  .map-info .mi-no {
+    flex: 0 0 auto; width: 24px; height: 24px; border-radius: 50%;
+    background: var(--red); color: var(--on-accent);
+    font-size: 12px; font-weight: 900; display: grid; place-items: center;
+  }
+  .map-info .mi-tt { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+  .map-info .mi-tt b { font-size: 14px; font-weight: 900; line-height: 1.35; }
+  .map-info .mi-tt span { font-size: 10.5px; color: var(--ink-3); }
+  .map-info .mi-sum { margin: 7px 0 0; font-size: 11.5px; line-height: 1.6; color: var(--ink-2); }
+  .map-info .mi-btns { display: flex; gap: 7px; margin: 10px 0 0; }
+  .map-info .mi-btns > * {
+    flex: 1 1 0; min-width: 0; min-height: 42px;
+    display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+    font-family: inherit; font-size: 12px; font-weight: 800;
+    border-radius: 11px; border: 1px solid var(--line);
+    background: var(--card); color: var(--ink); text-decoration: none; cursor: pointer;
+  }
+  .map-info .mi-btns > .primary { background: var(--giwa); border-color: var(--giwa); color: var(--on-accent); }
+  .map-list { display: flex; flex-direction: column; gap: 6px; margin: 10px 0 0; }
+  .map-row {
+    display: flex; align-items: center; gap: 9px; width: 100%;
+    padding: 8px 10px; text-align: left; font-family: inherit; cursor: pointer;
+    border-radius: 12px; border: 1px solid var(--line);
+    background: var(--card); color: var(--ink);
+  }
+  .map-row.sel { border-color: var(--red); background: var(--red-soft); }
+  .map-row .mr-no {
+    flex: 0 0 auto; width: 22px; height: 22px; border-radius: 50%;
+    background: var(--giwa); color: var(--on-accent);
+    font-size: 11px; font-weight: 900; display: grid; place-items: center;
+  }
+  .map-row.sel .mr-no { background: var(--red); }
+  .map-row .mr-body { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+  .map-row .mr-body b { font-size: 12px; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .map-row .mr-body i { font-style: normal; font-size: 10px; color: var(--ink-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .map-row .mr-dist { flex: 0 0 auto; font-size: 10px; font-weight: 800; color: var(--ink-3); }
+  .map-row.sel .mr-dist { color: var(--red); }
+
 </style>
 </head>
 <body>
@@ -1065,6 +1164,11 @@
         <div class="stamps" id="stampGrid" role="img" aria-label="도장 현황"></div>
       </div>
       <p class="badge-line" id="badgeLine">🏯 도장을 다 모았어요.</p>
+      <button class="map-cta" id="mapCta" type="button" data-open="map">
+        <span class="mc-ic" aria-hidden="true">🗺️</span>
+        <span class="mc-body"><b>코스 지도</b><i id="mapCtaSub">명소 4곳 동선을 지도로 한눈에</i></span>
+        <span class="mc-go" aria-hidden="true">›</span>
+      </button>
       <div class="timeline" id="spotList"></div>
 
       <section class="allsection" id="allSpotsBox" hidden>
@@ -1086,7 +1190,7 @@
       </div>
 
       <footer class="src" id="courseSrc">
-        <b>자료 확인</b> 2026.12.14 · 역탐 v2.0<br />
+        <b>자료 확인</b> 2026.12.15 · 역탐 v2.1<br />
         <a class="contact-link" href="mailto:lieberion0427@gmail.com?subject=%5B%EC%97%AD%ED%83%90%20%EB%AC%B8%EC%9D%98%5D%20" data-contact>✉️ 오류 제보 · 제휴 문의</a>
       </footer>
     </div>
@@ -7696,6 +7800,7 @@
   };
 
   /* =========================================================
+     v2.1 — 코스 지도(번호 핀·동선) 추가. 13개 도시 × 5개 시대 = 코스 65개.
      v2.0 — 13개 도시 × 5개 시대 = 코스 65개.
      batch1~4 로 만든 44개 코스를 JSON 그대로 옮겨 왔습니다.
      본문에 작은따옴표(')가 많아 단일 인용부호로 다시 쓰면 깨지므로,
@@ -7748,6 +7853,270 @@
     yeosu_three: {"region":"yeosu","regionLabel":"여수","era":"three","eraLabel":"삼국시대 · 백제의 바다","heroSub":"아이와 걷는 백제의 성 · 산 위에서 바다를 지키다","head":"백제 바닷길 연대순 명소","badge":"백제 성곽 해설사","src":["입장료·관람시간: 여수시 관광문화 문화유적현황·여수 등산로 안내, 국가유산 디지털 서비스(여수 고락산성), 디지털여수문화대전(자산산성·월암산성·용문사), 한국관광공사 등록 정보(2026.12 조회).","맛집·숙소: 카카오·네이버 지도 등록 정보와 방문 후기(2026년), 예약처 공개 요금(2026.12.14 조회)."],"seasons":[{"id":"autumn","label":"10월 가을","emoji":"🍂","title":"10월의 여수 — 백제의 성 세 곳과 산사의 하루","sub":"성은 오르는 데 시간이 걸려요. 오전에 한 곳, 오후에 한 곳으로 나누고 산사는 마지막에 둬요.","line":"성 하나, 절 하나씩","tips":["고락산성은 가장 짧은 코스가 0.9km·20분이에요. 아이와는 그것만 올라도 충분합니다.","월암산성은 월암고개에서 왕복 2.5km·1시간 10분. 물과 간식을 챙기세요.","용문사는 상시 개방이지만 18시 이후에는 제한적이에요. 해 지기 전에 도착하세요."],"route":[["1일차 09:30","여수 자산산성","터미널 옆 15분 산책"],["1일차 11:00","점심 · 순이네 밥상","돌게장 정식"],["1일차 13:30","고락산성","본성과 보루, 짧은 코스"],["1일차 16:00","용문사","비봉산 아래 산사"],["2일차 09:30","월암산성","월암고개에서 1시간"],["2일차 12:30","점심 · 바다김밥","돌산 바다 보며"]],"stayPick":"hiddenbay"},{"id":"winter","label":"12월 겨울","emoji":"❄️","title":"12월의 여수 — 짧은 성 하나, 따뜻한 절 마당","sub":"해가 짧아 성은 한 곳만. 오전에 산성을 오르고 오후엔 산사에서 마무리해요.","line":"성 하나만, 오후엔 산사","tips":["겨울엔 성벽 아래 그늘이 얼어요. 등산화나 미끄럼 방지 신발이 필요합니다.","자산산성은 15분이면 정상이라 겨울에도 부담이 적어요.","용문사는 18시 이후 제한적 개방이에요. 16시 전에 도착하세요."],"route":[["1일차 10:30","여수 자산산성","정상 전망과 성벽"],["1일차 12:00","점심 · 순이네 밥상","따뜻한 게장 정식"],["1일차 14:00","용문사","절 마당과 계곡"],["1일차 16:30","숙소 실내수영장","아이와 물놀이"],["2일차 10:00","고락산성","가장 짧은 코스로"],["2일차 12:00","점심 · 동서식당","서대회비빔밥"]],"stayPick":"sonocalm_yeosu"},{"id":"spring","label":"봄·여름","emoji":"🌸","title":"봄·여름의 여수 — 성벽 따라 바다를 보는 이틀","sub":"낮이 길어 성 두 곳을 걸어요. 한낮은 숙소에서 쉬고 아침저녁으로 오르세요.","line":"아침 성, 저녁 산사","tips":["여름 오전 10시~오후 4시는 볕이 강해요. 성은 아침이나 17시 이후가 좋습니다.","월암산성 계단은 그늘이 적어요. 모자와 물, 벌레 기피제를 챙기세요.","용문사 계곡은 여름에 물소리가 시원해요. 아이와 발 담그지 않도록 주의하세요."],"route":[["1일차 08:30","고락산성","아침 등산"],["1일차 10:30","여수 자산산성","짧은 산책"],["1일차 12:00","점심 · 순이네 밥상","게장 정식"],["1일차 14:00","숙소 물놀이","한낮 더위 피하기"],["1일차 17:30","용문사","저녁 산사"],["2일차 08:00","월암산성","이른 아침 전망"]],"stayPick":"hiddenbay"}],"spots":[{"id":"ysth-gorak","no":1,"name":"여수 고락산성","title":"여수 고락산성","yearShort":"600","year":"600년 전후(백제)","person":"백제 사람들","cardPerson":"백제 성주","people":["백제 사람들","대가야 사람들"],"summary":"산 중턱 본성과 정상 보루, 두 겹으로 쌓은 백제 산성","era":"백제 · 산성","addr":"전남 여수시 문수동 산 35 외 (미평동·둔덕동)","facts":["전라남도 기념물 제244호","본성 둘레 354m","정상 보루 100m","해발 335m"],"fee":"무료 · 상시 개방","hours":"상시 개방(등산로)","closed":"없음","parking":"전용 주차장 없음 — 등산로 입구 도로변","tip":"정상까지 A~D 코스가 0.9~2.1km, 20~50분이에요. 아이와는 가장 짧은 코스로 보루까지만 오르고, 성벽은 밟지 말고 옆에서 보세요.","seasonNotes":{"autumn":"<b>10월</b> 등산로에 단풍이 들어요. 오전에 오르면 남해와 돌산대교가 잘 보입니다.","winter":"<b>12월</b> 그늘이 얼 수 있어 미끄럼 주의. 20~30분 코스로 짧게 다녀오세요.","spring":"<b>봄·여름</b> 진달래와 풀이 무성해요. 긴 바지와 벌레 기피제를 챙기세요."},"adult":"고락산성은 해발 335m 고락산의 낮은 봉우리에 본성, 정상부에 보루를 둔 백제 산성입니다. 1999년부터 2003년까지 세 차례 발굴에서 본성 둘레 354m, 보루 둘레 100m, 성벽 너비 510~550cm의 협축식 석축이 확인됐고, 문지 3곳과 집수정, 건물지 13동이 나왔습니다. 출토 유물은 백제계 토기·기와·철기·마구류로, 6세기 중엽부터 백제 멸망 때까지 쓰인 것으로 보입니다. 본성과 보루를 함께 갖춘 복합성은 전라남도에서 처음 확인된 예로 2010년 기념물 제244호가 됐습니다.","peopleNote":"백제는 538년 사비로 도읍을 옮긴 뒤 전국을 다섯 방으로 나누고 곳곳에 성을 쌓았습니다. 여수는 그 남쪽 바닷길을 지키는 자리였어요. 성 안에서 대가야 계통 토기도 나와, 이 지역이 백제와 가야 사이의 길목이었음을 보여 줍니다.","storyTitle":"두 봉우리에 성을 쌓다","storyLen":"약 3분 · 성벽 아래에서","story":[["kid","성이 왜 두 개야? 위에도 있고 아래에도 있고."],["mom","아래 봉우리가 본성, 위 봉우리가 보루야. 싸울 때는 아래에서 막고, 위에서는 멀리 바다를 살폈어."],["narr","1,500년 전 백제 사람들이 이 산에 돌을 쌓았어. 돌과 돌 사이에 작은 쐐기돌을 박아 단단하게 맞물렸지."],["kid","이 돌을 다 사람이 옮긴 거야?"],["mom","응. 산길로 돌을 나르고, 아래에서 위로 차곡차곡 쌓았어. 성벽 두께가 5미터가 넘어."],["narr","성 안에는 물을 모으는 집수정이 있었어. 성에 갇혀도 물이 있어야 버틸 수 있으니까."],["kid","여기서 뭐가 보여?"],["mom","바다와 들이 다 보여. 배가 오는지 멀리서 알 수 있었지."],["narr","1999년부터 발굴했더니 백제 토기와 기와, 말의 재갈 같은 유물이 쏟아졌어."],["kid","말도 있었어?"],["mom","성에는 말을 타고 달리는 군사가 있었어. 이 성은 6세기 백제 사람들이 바닷길을 지키려고 쌓은 거야."]],"parentTip":"등산로 입구가 여럿이라 가장 짧은 코스를 고르세요. 유모차는 어렵고, 성벽 위를 걷지 않도록 미리 알려 주세요. 물은 꼭 챙기세요.","quiz":[{"q":"고락산성은 백제 시대에 쌓은 산성이다.","a":true,"why":"발굴에서 백제 토기·기와가 나왔고 축성 기법도 백제식이에요. 6세기 중엽부터 쓰였습니다."},{"q":"고락산성은 봉우리 하나에만 성이 있다.","a":false,"why":"낮은 봉우리의 본성과 정상의 보루, 두 곳에 성을 쌓은 복합성입니다."}],"eats":[{"name":"동서식당","dist":"오동도에서 차 8분 · 장군산길","menu":"서대회비빔밥 13,000원(2인 이상) · 꼬막장비빔밥 13,000원 · 제육백반 10,000원","kid":"서대회는 막걸리식초로 무쳐 새콤해요. 아이에겐 제육백반이 무난합니다.","note":"11:00~20:00 · 카카오 별 4.4 · 2인 이상 메뉴 있음","addr":"여수시 장군산길 71","tel":"061-653-9251","map":"https://map.kakao.com/link/search/%EB%8F%99%EC%84%9C%EC%8B%9D%EB%8B%B9%20%EC%97%AC%EC%88%98","feeBase":40000}]},{"id":"ysth-jasan","no":2,"name":"여수 자산산성","title":"여수 자산산성","yearShort":"6세기","year":"6세기(백제)","person":"백제 사람들","cardPerson":"백제 성주","people":["백제 사람들"],"summary":"여수터미널 옆 낮은 산, 동네 산책길이 된 백제 성","era":"백제 · 산성","addr":"전남 여수시 오림동 산 일원 (자산·척산산성)","facts":["백제 산성","성벽 둘레 264m","외벽 높이 1.2m","테뫼식 석성"],"fee":"무료 · 상시 개방","hours":"상시 개방(산책로)","closed":"없음","parking":"여수터미널 공영주차장 이용","tip":"여수터미널 바로 옆 야트막한 산이에요. 15분이면 정상이라 아이와 걷기 좋고, 성벽이 남은 북동쪽을 찾아보세요.","seasonNotes":{"autumn":"<b>10월</b> 정상에서 여수항과 오동도가 보여요. 해 질 무렵이 특히 좋습니다.","winter":"<b>12월</b> 짧은 산책으로 충분해요. 정상 바람이 세니 모자를 쓰세요.","spring":"<b>봄·여름</b> 저녁 산책에 좋아요. 모기가 많아 기피제를 챙기세요."},"adult":"자산산성은 여수터미널 옆 해발 100m 자산 정상을 두른 백제 시대 테뫼식 석성입니다. 성벽 둘레는 약 264m, 안팎 벽 사이 너비 6.3m, 외벽 높이 1.2m로 남아 있습니다. 다듬은 돌과 다듬지 않은 돌을 함께 쓰고 틈에 쐐기돌을 박은 축성법이 백제 석성의 특징을 보여 줍니다. 성 안에서 기와와 토기, 석환이 수습됐고, 오랫동안 전라좌수영의 옹성 가운데 하나로 여겨졌다가 백제 산성임이 밝혀졌습니다. ‘자산’은 성이 있는 산을 뜻하는 옛말에서 온 이름입니다.","peopleNote":"이 성은 큰 산성이 아니라 동네 뒷산에 가까운 작은 성입니다. 바닷길을 지키는 큰 성들 사이에서 연락과 감시를 맡았을 것으로 보입니다. 지금은 여수 사람들의 아침 산책길이 됐어요.","storyTitle":"터미널 뒤 작은 성","storyLen":"약 3분 · 자산 정상에서","story":[["kid","이게 성이야? 돌담 같아."],["mom","맞아, 1,500년 전 성벽이야. 지금은 낮아졌지만 위에서 보면 산을 한 바퀴 둘렀어."],["narr","여수에는 큰 산성과 작은 산성이 여럿 있었어. 자산산성은 그중에서도 작은 편이야."],["kid","작은 성은 뭐 했어?"],["mom","멀리서 배가 오는지 보고, 옆 성에 알리는 역할을 했을 거야. 지금의 신호등 같은 거지."],["narr","성벽을 보면 큰 돌과 작은 돌이 섞여 있어. 틈에는 작은 쐐기돌을 박아 흔들리지 않게 했어."],["kid","이런 걸 어떻게 알았어?"],["mom","돌 쌓는 방식이 백제 성들에서 똑같이 나타나거든. 그래서 백제 사람들이 쌓았다고 보는 거야."],["narr","정상에 서면 여수항과 오동도가 한눈에 보여. 옛사람들도 이 자리에서 바다를 봤겠지."],["kid","지금은 성이 아니잖아."],["mom","응. 지금은 동네 사람들이 산책하는 산이야. 성은 없어져도 자리는 남아서 우리에게 이야기를 해 줘."]],"parentTip":"여수터미널 옆이라 접근이 쉬워요. 정상까지 15분 안쪽이라 어린아이도 오를 수 있고, 성벽이 남은 쪽은 풀이 우거져 긴 바지를 입히세요.","quiz":[{"q":"자산산성은 여수터미널 옆 낮은 산에 있다.","a":true,"why":"여수터미널 옆 해발 100m 자산 정상을 두른 성이에요."},{"q":"자산산성은 처음부터 조선 수군의 성으로 지어졌다.","a":false,"why":"오랫동안 임진왜란 옹성으로 여겨졌지만, 발굴과 축성법 연구로 백제 산성임이 밝혀졌어요."}],"eats":[{"name":"순이네 밥상","dist":"진남관 도보 8분 · 통제영길","menu":"돌게장 정식 13,000원 · 꽃게탕 게장정식 15,000원 · 가정식 백반 10,000원","kid":"게장은 짜니 아이에게는 살만 발라 주세요. 백반정식은 순한 편입니다.","note":"09:30~21:00 · 카카오 별 4.3 · 주차는 인근 공영주차장","addr":"여수시 통제영5길 5","tel":"061-662-4883","map":"https://map.kakao.com/link/search/%EC%88%9C%EC%9D%B4%EB%84%A4%20%EB%B0%A5%EC%83%81%20%EC%97%AC%EC%88%98","feeBase":40000}]},{"id":"ysth-woram","no":3,"name":"여수 월암산성","title":"여수 월암산성","yearShort":"7세기","year":"7세기(백제~통일신라)","person":"백제 사람들","cardPerson":"백제 성주","people":["백제 사람들","이순신"],"summary":"돌산 대미산 정상을 두른 성, 임진왜란 전적지","era":"백제 · 산성","addr":"전남 여수시 돌산읍 평사리 산 130-8 일원 (대미산 정상)","facts":["백제 산성","대미산 358m","월암고개 들머리","왕복 2.5km·1시간10분"],"fee":"무료 · 상시 개방","hours":"상시 개방(등산로)","closed":"없음","parking":"월암고개 갓길(전용 주차장 없음)","tip":"월암고개에 차를 세우고 계단을 1시간 남짓 올라요. 아이에겐 가파르니 물과 간식을 챙기고, 정상 전망대에서 쉬어 가세요.","seasonNotes":{"autumn":"<b>10월</b> 정상에서 가막만과 섬들이 보여요. 억새가 좋은 달입니다.","winter":"<b>12월</b> 계단이 얼어 미끄러워요. 아이는 손을 잡고 천천히 오르세요.","spring":"<b>봄·여름</b> 진달래와 동백이 피어요. 벌레 기피제와 긴 바지를 준비하세요."},"adult":"월암산성은 돌산읍 평사리 대미산(358m) 정상을 두른 백제 시대 테뫼식 산성입니다. ‘테뫼’가 변해 대미산이 됐다는 이야기가 전하고, 성터와 봉수대가 정비되어 있습니다. 임진왜란 때 왜군이 이 산을 잠시 점령했으나 이순신이 공격해 물리쳤다는 기록이 전합니다. 여수 돌산 일대에는 월암산성과 함께 신기산성, 죽포산성 등 백제 산성이 여럿 남아 섬과 바닷길을 지키는 방어망을 이뤘습니다.","peopleNote":"돌산은 지금도 배로 오가던 섬이었습니다. 백제는 이 섬의 높은 산에 성을 쌓아 바다로 들어오는 길을 내려다보았어요. 성은 1,400년이 지나 등산로가 됐지만, 봉수대 자리에서는 여전히 멀리 바다가 보입니다.","storyTitle":"산 위에서 바다를 보다","storyLen":"약 3분 · 대미산 정상에서","story":[["kid","숨차. 왜 성을 이렇게 높은 데 지었어?"],["mom","높아야 멀리 보이니까. 배가 오는지 산 아래에서부터 알 수 있었어."],["narr","이 산 정상에는 1,500년 전 백제 사람들이 쌓은 성이 있었어. 돌을 둥글게 둘러 산봉우리를 감쌌지."],["kid","여기서 뭐가 보여?"],["mom","바다와 섬들이 다 보여. 저 멀리 배 한 척도 알아볼 수 있어."],["narr","봉수대도 있었어. 낮에는 연기, 밤에는 불로 옆 산에 알렸지."],["kid","전화가 없으니까 그렇게 알린 거야?"],["mom","응. 산과 산을 이어서 소식을 보냈어. 아주 빠른 방법이었어."],["narr","임진왜란 때 왜군이 이 산을 점령했어. 이순신이 공격해 되찾았다는 이야기가 전해."],["kid","여기까지 왜 왔어?"],["mom","바다를 내려다보는 자리는 늘 중요했어. 지금 우리가 이 전망을 보는 것처럼, 그때도 이 자리가 제일 좋은 자리였지."]],"parentTip":"오르막 계단이 이어져 유모차는 어렵습니다. 왕복 2.5km, 1시간 10분쯤 걸려요. 정상에 전망대와 쉼터가 있고, 겨울엔 계단이 얼어 미끄럽습니다.","quiz":[{"q":"월암산성은 대미산 정상에 있다.","a":true,"why":"돌산읍 평사리 대미산(358m) 정상을 두른 테뫼식 산성이에요."},{"q":"월암산성은 임진왜란과 아무 관련이 없다.","a":false,"why":"왜군이 이 산을 점령했으나 이순신이 물리쳤다는 이야기가 전합니다."}],"eats":[{"name":"바다김밥 돌산직영점","dist":"돌산 강남해안로 · 신기항에서 차 12분","menu":"모둠김밥 약 25,000원 · 개별 롤 5,000원 안팎","kid":"갓김치·명란오믈렛 등 종류가 많아 골라 먹기 좋아요. 포장 전용이라 바다 보며 먹을 수 있습니다.","note":"08:00~20:00(L.O 19:00) · 테이크아웃 전문 · 매장 앞 주차","addr":"여수시 돌산읍 강남해안로 155","map":"https://map.kakao.com/link/search/%EB%B0%94%EB%8B%A4%EA%B9%80%EB%B0%A5%20%EB%8F%8C%EC%82%B0%EC%A7%81%EC%98%81%EC%A0%90","feeBase":30000}]},{"id":"ysth-yongmun","no":4,"name":"여수 용문사","title":"여수 용문사","yearShort":"695","year":"695년 무렵(효소왕 때) 창건 전해짐","person":"도증법사","cardPerson":"도증법사","people":["도증법사","원효대사"],"summary":"비봉산 아래 통일신라의 절, 물소리와 산길","era":"통일신라 · 사찰","addr":"전남 여수시 화양면 용문사길 91","facts":["창건 695년 전해짐","화엄사 말사","상시 개방","주차 무료"],"fee":"무료 · 주차 무료","hours":"상시 개방(18시 이후 제한적)","closed":"없음","parking":"사찰 주차장(무료)","tip":"창건 기록이 남아 있지 않아 695년은 전해 내려오는 이야기예요. 조용한 산사라 예불 시간에는 목소리를 낮추고, 아이와 계곡 물소리를 들으며 걸어 보세요.","seasonNotes":{"autumn":"<b>10월</b> 비봉산 단풍이 절 뒤로 이어져요. 아침 공기가 맑습니다.","winter":"<b>12월</b> 산길이 얼 수 있어 천천히. 절 마당의 눈 풍경이 조용합니다.","spring":"<b>봄·여름</b> 계곡 물소리가 시원해요. 모기 기피제를 챙기세요."},"adult":"용문사는 여수 화양면 비봉산 아래에 있는 대한불교조계종 화엄사 말사입니다. 1902년 《여수읍지》와 1949년 《여수지》는 창건 연대를 밝힌 글이 없다고 적었고, 1981년 《여수여천향토지》는 신라 효소왕 원년(692년 또는 695년) 당나라 승려 도증법사가 창건했다는 이야기와 원효대사가 세웠다는 전설을 함께 전합니다. 문헌이 없어 확정할 수는 없지만, 이 지역에서 신라 시대부터 절이 이어졌음을 보여 주는 사찰입니다.","peopleNote":"신라가 삼국을 통일한 뒤 이 지역은 승평군이 되었고, 바다 건너 중국과 오가는 배가 드나들었습니다. 절을 세운 이야기에 당나라 승려 이름이 등장하는 것도 그런 교류와 무관하지 않습니다.","storyTitle":"이름이 남지 않은 절","storyLen":"약 3분 · 절 마당에서","story":[["kid","이 절은 몇 살이야?"],["mom","1,300년쯤 됐다고 전해. 그런데 정확한 기록은 없어."],["narr","옛 책에는 이 절을 세운 이야기만 남아 있고, 언제 세웠다는 글은 없어. 그래서 학자들도 단정하지 못해."],["kid","기록이 없으면 어떻게 알아?"],["mom","마을 사람들이 이야기로 전해 왔어. 입에서 입으로 1,300년을 넘긴 거지."],["narr","전하는 이야기에는 신라 시대 당나라에서 온 스님이 절을 세웠다고 해. 원효대사가 세웠다는 이야기도 있어."],["kid","어느 게 진짜야?"],["mom","모르지. 하지만 이 자리에 아주 오래전부터 절이 있었다는 건 분명해."],["narr","절 뒤로는 비봉산이 있고, 앞으로는 물소리가 들려. 스님들은 이런 곳에서 공부하고 기도했어."],["kid","1,300년 동안 계속 절이었어?"],["mom","여러 번 고쳐 지었어. 건물은 새로 지어도 자리와 이름은 이어졌어. 그게 절이 오래 사는 방법이야."]],"parentTip":"주차장이 있고 입장료가 없어요. 예불 시간에는 조용히, 절 안 물건은 만지지 않도록 알려 주세요. 산길이 가파르지 않아 아이와 걷기 좋습니다.","quiz":[{"q":"용문사는 화엄사의 말사다.","a":true,"why":"대한불교조계종 제19교구 본사 화엄사의 말사입니다."},{"q":"용문사의 창건 연대는 기록으로 확실히 밝혀졌다.","a":false,"why":"옛 책에 창건 연대를 밝힌 글이 없어 695년은 전해 내려오는 이야기입니다."}],"eats":[{"name":"명동게장","dist":"이순신광장 차 8분 · 봉산 게장골목","menu":"갈치조림+돌게장 정식 약 22,000원 · 돌게장 백반 16,000~18,000원","kid":"돌게장 리필이 3회까지 돼요. 아이는 갈치조림 살을 발라 주면 잘 먹습니다.","note":"07:00~20:50(L.O 20:20) · 대형 주차장 · 아침부터 영업","addr":"여수시 봉산남4길 23-26","map":"https://map.kakao.com/link/search/%EB%AA%85%EB%8F%99%EA%B2%8C%EC%9E%A5%20%EC%97%AC%EC%88%98","feeBase":60000}]}],"stays":[{"id":"sonocalm_yeosu","icon":"🌊","name":"소노캄 여수","kind":"리조트형 호텔 · 오션뷰 · 실내외 수영장","price":"패밀리(3인 기준·최대 4인) 1박 265,900원~","priceNote":"12월 룸온리 · 세금 포함(예약처 조회)","points":["객실 창으로 바다가 보이는 오션뷰 — 패밀리는 킹+싱글","실내 수영장 사계절, 야외 인피니티풀은 여름 시즌만","조식 뷔페 셰프스키친 06:30~10:30 3부제","주차 무료 · 미니바 제공"],"warn":"조식은 대인 50,000 / 소인 30,000원으로 다른 호텔보다 비싼 편이에요. 패밀리 기본이 3인이라 4인은 현장 추가금이 붙습니다.","map":"https://map.kakao.com/link/search/%EC%86%8C%EB%85%B8%EC%BA%84%20%EC%97%AC%EC%88%98"},{"id":"hiddenbay","icon":"🏖️","name":"여수 히든베이 호텔","kind":"전 객실 오션뷰 · 키즈룸 · 야외수영장","price":"디럭스 패밀리트윈(3인·최대 4인) 1박 176,400원~ · 키즈프리미엄 198,200원~","priceNote":"12월 룸온리 · VAT 별도(예약처 조회)","points":["모든 객실이 바다 전망 — 테라스에서 일몰이 보여요","키즈프리미엄은 인디언텐트와 동물인형으로 꾸민 방","야외수영장 비수기 투숙객 무료(11:00~21:00)","아기욕조·침대가드·젖병소독기 무료 대여(사전 요청)"],"warn":"조식은 더 키친 07:00~10:00, 성인 39,000 / 소인 25,000원(사전 요청 시 할인). 엑스트라베드 33,000원. 매월 둘째 주 수요일은 수영장·사우나 휴관이에요.","addr":"여수시 신월로 496-25","map":"https://map.kakao.com/link/search/%EC%97%AC%EC%88%98%20%ED%9E%88%EB%93%A0%EB%B2%A0%EC%9D%B4%20%ED%98%B8%ED%85%94"}],"near":[]}
   };
   Object.assign(COURSES, COURSES_V2);
+
+  /* 각 명소의 실제 위도·경도 (2026-12-15 maps geocode·places 조회, 도시 권역 검증 완료) */
+  var SPOT_GEO = {
+    "andong-angi-buddha": [36.57195, 128.718],
+    "andong-beopheungsa-pagoda": [36.56601, 128.74642],
+    "andong-bongjeongsa": [36.65328, 128.66254],
+    "andong-byeongsan": [36.54063, 128.55263],
+    "andong-city-museum": [36.5793, 128.76679],
+    "andong-dosan": [36.72776, 128.84043],
+    "andong-hahoe": [36.53803, 128.51811],
+    "andong-jangan-godol": [36.58966, 128.83445],
+    "andong-jebiwon-buddha": [36.60627, 128.70614],
+    "andong-jotap-pagoda": [36.48204, 128.63524],
+    "andong-maae-museum": [36.55226, 128.5914],
+    "andong-railway-house": [36.5683, 128.71734],
+    "andong-sugok-petroglyph": [36.55328, 128.92065],
+    "andong-taesamyo": [36.56654, 128.73082],
+    "andong-unheung-pagoda": [36.56254, 128.73139],
+    "andong-univ-museum": [36.54187, 128.7969],
+    "andong-water-tower": [36.56145, 128.73449],
+    "andong-wolyeong": [36.57866, 128.75956],
+    "andong-wolyeonggyo": [36.57866, 128.75956],
+    "andong-yeonghoru": [36.54419, 128.73237],
+    "bulguksa": [35.78988, 129.33189],
+    "buyeo-baekje-town": [36.2945, 126.89644],
+    "buyeo-daejosa": [36.19107, 126.90074],
+    "buyeo-geumsari": [36.24947, 126.79821],
+    "buyeo-gungnam": [36.27177, 126.91319],
+    "buyeo-hongsan-dongheon": [36.21495, 126.75464],
+    "buyeo-hongsan-gaeksa": [36.21402, 126.75759],
+    "buyeo-hongsan-hyanggyo": [36.22859, 126.7619],
+    "buyeo-hyanggyo": [36.27296, 126.91779],
+    "buyeo-hyangno": [36.27564, 126.91789],
+    "buyeo-jangha-tap": [36.23536, 126.94683],
+    "buyeo-jeongnim": [36.27917, 126.91493],
+    "buyeo-jeongnim-bul": [36.27903, 126.91288],
+    "buyeo-muryangsa-tap": [36.31702, 126.69305],
+    "buyeo-naegok": [36.20784, 126.79386],
+    "buyeo-sabi": [36.28376, 126.91461],
+    "buyeo-saenghwalsa": [36.30652, 126.91732],
+    "buyeo-sangjik": [36.25906, 127.04298],
+    "buyeo-seodongyo": [36.14546, 126.82356],
+    "buyeo-songguk": [36.26564, 127.0353],
+    "buyeo-songguk-hall": [36.26564, 127.0353],
+    "cheomseong": [35.83468, 129.21906],
+    "cheonma": [35.83913, 129.21067],
+    "donggung": [35.83342, 129.22645],
+    "ganghwa-goryeogungji": [37.7512, 126.485],
+    "ganghwa-gwangseongbo": [37.6659, 126.52991],
+    "ganghwa-jeondeungsa": [37.63293, 126.48497],
+    "ganghwa-yongheunggung": [37.74882, 126.48506],
+    "ganghwa3-bomun": [37.68869, 126.32102],
+    "ganghwa3-cheongnyeon": [37.74532, 126.43283],
+    "ganghwa3-jeokseok": [37.73811, 126.41108],
+    "ganghwa3-jeongsu": [37.61054, 126.45888],
+    "ganghwajs-choji": [37.6336, 126.53208],
+    "ganghwajs-deokjin": [37.65073, 126.5239],
+    "ganghwajs-gapgot": [37.73462, 126.51628],
+    "ganghwajs-hyanggyo": [37.75448, 126.47785],
+    "ganghwamod-cathedral": [37.74841, 126.48609],
+    "ganghwamod-daeryong": [37.78049, 126.28105],
+    "ganghwamod-joyang": [37.7476, 126.4798],
+    "ganghwamod-sochang": [37.74653, 126.48434],
+    "ganghwapre-bugeunri": [37.77437, 126.43464],
+    "ganghwapre-chamseongdan": [37.61326, 126.43284],
+    "ganghwapre-museum": [37.77437, 126.43464],
+    "ganghwapre-osangri": [37.73327, 126.38654],
+    "gangneung-gyeongpo": [37.80269, 128.88903],
+    "gangneung-heo": [37.79087, 128.90956],
+    "gangneung-ojukheon": [37.7779, 128.87699],
+    "gangneung-seongyo": [37.78731, 128.88453],
+    "gangneung3-bangnae": [37.86237, 128.82825],
+    "gangneung3-chodang": [37.78618, 128.91653],
+    "gangneung3-daegong": [37.73614, 128.75819],
+    "gangneung3-yeguk": [37.76002, 128.90094],
+    "gangneunggr-bohyeon": [37.73685, 128.76935],
+    "gangneunggr-gulsan": [37.70808, 128.88855],
+    "gangneunggr-gwana": [37.75295, 128.89191],
+    "gangneunggr-sinbok": [37.74279, 128.8856],
+    "gangneungmod-cafe": [37.77316, 128.94727],
+    "gangneungmod-imdang": [37.75438, 128.89244],
+    "gangneungmod-jumunjin": [37.88541, 128.82209],
+    "gangneungmod-seongnae": [37.75242, 128.89341],
+    "gangneungpre-anhyeon": [37.80548, 128.88408],
+    "gangneungpre-gyo": [37.76809, 128.88988],
+    "gangneungpre-janghyeon": [37.72833, 128.89306],
+    "gangneungpre-museum": [37.7779, 128.87699],
+    "gjgoryeo-donggyeonggwan": [35.84565, 129.2124],
+    "gjgoryeo-eupseong": [35.84496, 129.21367],
+    "gjgoryeo-hwangryong": [35.83879, 129.2335],
+    "gjgoryeo-hyanggyo": [35.83141, 129.21737],
+    "gjjoseon-dokrakdang": [36.0166, 129.16002],
+    "gjjoseon-gyochon": [35.83088, 129.21621],
+    "gjjoseon-oksanseowon": [36.01171, 129.16331],
+    "gjjoseon-yangdong": [35.99685, 129.25412],
+    "gjmodern-1918": [35.84504, 129.21783],
+    "gjmodern-bomun": [35.84434, 129.27572],
+    "gjmodern-expo": [35.83301, 129.28928],
+    "gjmodern-hwangri": [35.8321, 129.20594],
+    "gjpre-gyerim": [35.83263, 129.21897],
+    "gjpre-museum": [35.82917, 129.22792],
+    "gjpre-najeong": [35.81688, 129.21465],
+    "gjpre-oreung": [35.82342, 129.20895],
+    "gongju-banjukdang": [36.45446, 127.11986],
+    "gongju-cheongnyang": [36.36171, 127.24155],
+    "gongju-eup-office": [36.45632, 127.12188],
+    "gongju-gomanaru": [36.45934, 127.11113],
+    "gongju-gongsanseong": [36.45304, 127.12316],
+    "gongju-hyanggyo": [36.45824, 127.11697],
+    "gongju-jangseon": [36.31576, 127.07022],
+    "gongju-jeil-church": [36.45095, 127.12278],
+    "gongju-jungdong": [36.4549, 127.12743],
+    "gongju-magoksa": [36.55908, 127.01231],
+    "gongju-magoksa-tap": [36.55741, 127.0116],
+    "gongju-muryeong": [36.46057, 127.11263],
+    "gongju-museum": [36.46553, 127.11218],
+    "gongju-myeongtan": [36.45859, 127.15607],
+    "gongju-seohyeolsa": [36.46989, 127.11513],
+    "gongju-seokjang": [36.45495, 127.19132],
+    "gongju-seokjang-museum": [36.44742, 127.18865],
+    "gongju-seonhwadang": [36.46577, 127.11],
+    "gongju-sukmojeon": [36.35331, 127.22006],
+    "gongju-ugeumchi": [36.44473, 127.12804],
+    "jeju-43": [33.45108, 126.61864],
+    "jeju-chusa": [33.25016, 126.27829],
+    "jeju-gwandeok": [33.51337, 126.52143],
+    "jeju-hangpadori": [33.45256, 126.40789],
+    "jeonju-donggosa": [35.80951, 127.16805],
+    "jeonju-donggosanseong": [35.80867, 127.17088],
+    "jeonju-donghak": [35.81689, 127.152],
+    "jeonju-eojin": [35.81552, 127.15012],
+    "jeonju-gyeonggijeon": [35.81543, 127.14954],
+    "jeonju-history-museum": [35.80091, 127.09341],
+    "jeonju-hyanggyo": [35.81271, 127.15716],
+    "jeonju-hyanggyo-goryeo": [35.81271, 127.15716],
+    "jeonju-imokdae": [35.8144, 127.15457],
+    "jeonju-inhu-bul": [35.82764, 127.15971],
+    "jeonju-jeondong": [35.81343, 127.14944],
+    "jeonju-majeon": [35.82996, 127.10381],
+    "jeonju-munhakdae": [35.82683, 127.09559],
+    "jeonju-namgosanseong": [35.79636, 127.15504],
+    "jeonju-national-museum": [35.80104, 127.08837],
+    "jeonju-neundeul": [35.83355, 127.06581],
+    "jeonju-omokdae": [35.81956, 127.15272],
+    "jeonju-palbok": [35.86026, 127.10122],
+    "jeonju-pungnammun": [35.81349, 127.14757],
+    "jeonju-songcheon": [35.86683, 127.12339],
+    "jjo-byeolbang": [33.52645, 126.88305],
+    "jjo-daejeong": [33.26203, 126.28675],
+    "jjo-hyanggyo": [33.51117, 126.51595],
+    "jjo-seongeup": [33.38451, 126.80038],
+    "jmo-altteureu": [33.20445, 126.27264],
+    "jmo-haenyeo": [33.52338, 126.86221],
+    "jmo-hangil": [33.54103, 126.64073],
+    "jmo-manse": [33.54062, 126.64224],
+    "jpre-gosan": [33.30421, 126.1663],
+    "jpre-museum": [33.51342, 126.54872],
+    "jpre-samyang": [33.52352, 126.58802],
+    "jpre-suwol": [33.29441, 126.16281],
+    "jth-honinji": [33.41514, 126.89381],
+    "jth-samsa": [33.52097, 126.57378],
+    "jth-samseong": [33.5043, 126.52887],
+    "jth-yeonhonpo": [33.4091, 126.90785],
+    "seoul-bukchon": [37.57909, 126.98628],
+    "seoul-changdeok": [37.58277, 126.99132],
+    "seoul-gyeongbok": [37.58085, 126.97685],
+    "seoul-hanyang": [37.58064, 127.01074],
+    "seoulgoryeo-gyeongcheonsa": [37.52385, 126.98047],
+    "seoulgoryeo-jingwan": [37.63814, 126.94658],
+    "seoulgoryeo-samcheon": [37.6416, 126.95134],
+    "seoulgoryeo-seungga": [37.61937, 126.9593],
+    "seoulmodern-dongnimmun": [37.57227, 126.95957],
+    "seoulmodern-jungmyeongjeon": [37.56673, 126.97254],
+    "seoulmodern-prison": [37.57529, 126.95502],
+    "seoulmodern-seoul284": [37.55596, 126.97158],
+    "seoulpre-amsa": [37.56096, 127.13064],
+    "seoulpre-bronze": [37.5247, 126.97774],
+    "seoulpre-paleo": [37.5247, 126.97774],
+    "seoulpre-ssu": [37.49635, 126.95722],
+    "seoulthree-achasan": [37.54913, 127.09435],
+    "seoulthree-mongchon": [37.52069, 127.12149],
+    "seoulthree-pungnap": [37.53969, 127.12063],
+    "seoulthree-seokchon": [37.50149, 127.10294],
+    "suwon-banghwasuryujeong": [37.28753, 127.01804],
+    "suwon-haenggung": [37.28183, 127.01345],
+    "suwon-hwaseong": [37.28891, 127.01421],
+    "suwon-paldalmun": [37.2775, 127.0169],
+    "suwon3-imok": [37.29755, 127.03532],
+    "suwon3-saji": [37.32804, 127.01508],
+    "suwon3-tomb": [37.28188, 127.01439],
+    "suwon3-yeogisan": [37.28226, 126.98099],
+    "suwongr-bongnyeong": [37.29094, 127.03805],
+    "suwongr-buddha": [37.29755, 127.03532],
+    "suwongr-changseong": [37.33608, 127.0277],
+    "suwongr-tapbi": [37.28753, 127.01804],
+    "suwonmod-adams": [37.28405, 127.01856],
+    "suwonmod-bugukwon": [37.27238, 127.01463],
+    "suwonmod-bukgang": [37.28318, 127.01701],
+    "suwonmod-munhwawon": [37.27173, 127.01341],
+    "suwonpre-dolmen": [37.27145, 127.01242],
+    "suwonpre-gwanggyo": [37.29644, 127.05119],
+    "suwonpre-kkotmoe": [37.28604, 126.98766],
+    "suwonpre-museum": [37.29773, 127.03515],
+    "tongyeong-anjeongsa": [34.94382, 128.39545],
+    "tongyeong-anjeongsa-hall": [34.94378, 128.3952],
+    "tongyeong-bongpyeong-godol": [34.83281, 128.41725],
+    "tongyeong-bongsudae": [34.8105, 128.41632],
+    "tongyeong-cablecar": [34.8267, 128.42611],
+    "tongyeong-cheongma": [34.84508, 128.4352],
+    "tongyeong-chungnyeolsa": [34.84688, 128.41693],
+    "tongyeong-dangpo-fortress": [34.80135, 128.39951],
+    "tongyeong-dongpirang": [34.8453, 128.42762],
+    "tongyeong-dosolam": [34.81856, 128.40955],
+    "tongyeong-eunbongam": [34.94378, 128.3952],
+    "tongyeong-jeonhyukrim": [34.82655, 128.41517],
+    "tongyeong-jeseungdang": [34.79086, 128.4735],
+    "tongyeong-kimchunsu": [34.83333, 128.41605],
+    "tongyeong-museum": [34.83669, 128.41044],
+    "tongyeong-sebyeonggwan": [34.84715, 128.42349],
+    "tongyeong-uisangam": [34.94382, 128.39545],
+    "tongyeong-yeondaedo": [34.73865, 128.40106],
+    "tongyeong-yokjido": [34.63675, 128.26212],
+    "tongyeong-yonghwasa": [34.81856, 128.41558],
+    "yeongwol-bangjeol-paleolithic": [37.18502, 128.43133],
+    "yeongwol-beopheungsa": [37.37304, 128.2607],
+    "yeongwol-bodeoksa": [37.19787, 128.45761],
+    "yeongwol-bodeoksa-geungnakjeon": [37.19787, 128.45761],
+    "yeongwol-byulmaro": [37.19923, 128.48582],
+    "yeongwol-cheongnyeongpo": [37.17765, 128.44771],
+    "yeongwol-gossigul": [37.13103, 128.53557],
+    "yeongwol-gwanpungheon": [37.18385, 128.47061],
+    "yeongwol-insect-museum": [37.22822, 128.50537],
+    "yeongwol-jangneung": [37.19529, 128.45513],
+    "yeongwol-jeongyang-fortress": [37.16073, 128.51365],
+    "yeongwol-jinghyo-stele": [37.37173, 128.26094],
+    "yeongwol-minhwa-museum": [37.09641, 128.60685],
+    "yeongwol-mureung-maae": [37.29845, 128.26034],
+    "yeongwol-oeryong-godol": [37.11509, 128.66223],
+    "yeongwol-palgwae-site": [37.14987, 128.49265],
+    "yeongwol-photo-museum": [37.18203, 128.46144],
+    "yeongwol-seondol": [37.20501, 128.43273],
+    "yeongwol-taehwa-fortress": [37.1338, 128.49692],
+    "yeongwol-yeondang-ssanggul": [37.18584, 128.39708],
+    "yeosu-hyangiram": [34.59173, 127.80387],
+    "yeosu-jinnamgwan": [34.7419, 127.73667],
+    "yeosu-odongdo": [34.74452, 127.76637],
+    "yeosu-yisunsin": [34.73951, 127.73601],
+    "ysgo-eunjeok": [34.61901, 127.7345],
+    "ysgo-hansan": [34.73987, 127.71233],
+    "ysgo-heungguk": [34.82281, 127.70161],
+    "ysgo-seokbo": [34.7831, 127.65953],
+    "ysmo-aeyang": [34.8404, 127.62905],
+    "ysmo-minsok": [34.84665, 127.55695],
+    "ysmo-son": [34.84001, 127.63491],
+    "ysmo-yeosun": [34.73334, 127.68721],
+    "yspre-ando": [34.48787, 127.79905],
+    "yspre-nangdo": [34.59738, 127.54812],
+    "yspre-park": [34.78001, 127.64356],
+    "yspre-sansu": [34.88715, 127.5539],
+    "ysth-gorak": [34.7622, 127.70028],
+    "ysth-jasan": [34.76106, 127.7201],
+    "ysth-woram": [34.66818, 127.77896],
+    "ysth-yongmun": [34.7261, 127.61293]
+  };
 
   /* 13개 도시 모두 연대순 코스가 있고, 따로 예고 화면을 두지 않습니다 */
   var state = { season: 'winter', city: 'gyeongju', era: 'three', group: 'all', mood: 'all', course: 'c1' };
@@ -8220,7 +8589,9 @@
       $('#heroNote').textContent = c.heroSub;
       $('#heroNote').hidden = false;
       $('#tlTitle').innerHTML = esc(c.head) + ' <span class="cnt">' + c.spots.length + '곳</span>';
-      $('#courseSrc').innerHTML = '<b>자료 확인</b> 2026.12.14 · 역탐 v2.0<br />' +
+      $('#mapCtaSub').textContent = esc(c.regionLabel) + ' ' + c.spots.length + '곳 동선을 지도에서 한눈에';
+      $('#mapCta').setAttribute('aria-label', c.regionLabel + ' ' + c.eraLabel + ' 코스 지도 열기');
+      $('#courseSrc').innerHTML = '<b>자료 확인</b> 2026.12.15 · 역탐 v2.1<br />' +
         c.src.join('<br />') +
         '<br />가격과 영업시간은 바뀌 수 있어요. 떠나기 전에 한 번 더 확인해 주세요.' +
         '<br />맛집·숙소 예약과 길찾기는 외부 예약처·지도로 이어지며, 사업자 제휴로 더 넓힐 수 있는 구조입니다.' +
@@ -8329,6 +8700,279 @@
         '</div>' +
       '</div>' +
     '</article>';
+  }
+
+  /* =========================================================
+     v2.1 — 코스 지도.
+     외부 타일·라이브러리 없이 SPOT_GEO 의 실제 위도·경도만으로
+     번호 핀과 이동 동선을 직접 그립니다. 미니앱처럼 네트워크가
+     막힌 화면에서도 그대로 뜨고, 라이트/다크 모두 CSS 변수를 씁니다.
+     ========================================================= */
+  var MAP_W = 344, MAP_H = 320;   /* 그리는 기준 크기 (viewBox) */
+  var mapSelId = null;
+
+  function geoOf(spot) {
+    var g = spot ? SPOT_GEO[spot.id] : null;
+    return (g && g.length === 2) ? { lat: g[0], lng: g[1] } : null;
+  }
+
+  /* 두 좌표 사이 직선거리(km) */
+  function geoKm(a, b) {
+    var R = 6371, d2r = Math.PI / 180;
+    var p1 = a.lat * d2r, p2 = b.lat * d2r;
+    var dp = p2 - p1, dl = (b.lng - a.lng) * d2r;
+    var h = Math.sin(dp / 2) * Math.sin(dp / 2) + Math.cos(p1) * Math.cos(p2) * Math.sin(dl / 2) * Math.sin(dl / 2);
+    return 2 * R * Math.asin(Math.min(1, Math.sqrt(h)));
+  }
+
+  function fmtKm(k) {
+    if (k < 1) return Math.max(10, Math.round(k * 1000 / 10) * 10) + 'm';
+    if (k < 10) return String(Math.round(k * 10) / 10).replace(/\.0$/, '') + 'km';
+    return Math.round(k) + 'km';
+  }
+
+  /* 핀이 겹치면(도심 3곳 + 외곽 1곳 같은 코스) 서로 밀어내 최소 간격을 만듭니다.
+     이때는 축척 막대를 감추고 '간격을 조정했다'고 알려요. */
+  function relaxPins(pts, minPx, h) {
+    if (pts.length < 2) return false;
+    var moved = false, round, i, j, a, b, dx, dy, d, push;
+    var padX = 28, padTop = 42, padBottom = 30;
+    for (round = 0; round < 300; round++) {
+      var any = false;
+      for (i = 0; i < pts.length; i++) {
+        for (j = i + 1; j < pts.length; j++) {
+          a = pts[i]; b = pts[j];
+          dx = b.x - a.x; dy = b.y - a.y;
+          d = Math.sqrt(dx * dx + dy * dy);
+          /* 같은 건물 안의 두 전시실처럼 좌표가 사실상 같은 경우는 살짝만 띄웁니다 */
+          var want = (a.g && b.g && geoKm(a.g, b.g) < 0.12) ? 26 : minPx;
+          if (d >= want) continue;
+          if (d < 0.01) { dx = (j - i); dy = 1; d = Math.sqrt(dx * dx + dy * dy); }
+          push = (want - d) / 2;
+          dx = dx / d; dy = dy / d;
+          a.x -= dx * push; a.y -= dy * push;
+          b.x += dx * push; b.y += dy * push;
+          any = true; moved = true;
+        }
+      }
+      for (i = 0; i < pts.length; i++) {
+        pts[i].x = Math.min(MAP_W - padX, Math.max(padX, pts[i].x));
+        pts[i].y = Math.min(h - padBottom, Math.max(padTop, pts[i].y));
+      }
+      if (!any) break;
+    }
+    return moved;
+  }
+
+  /* 코스 명소를 지도 좌표로. 위도를 보정한 등장방형 투영이라
+     도시 규모(수십 km)에서는 실제 모양과 1% 안쪽으로 같습니다. */
+  function mapLayout(spots) {
+    var pts = [], i, sp, g;
+    for (i = 0; i < spots.length; i++) {
+      sp = spots[i];
+      g = geoOf(sp);
+      if (!g) continue;
+      pts.push({ spot: sp, no: sp.no || (pts.length + 1), g: g, km: null });
+    }
+    if (!pts.length) return null;
+    var lat0 = 0;
+    for (i = 0; i < pts.length; i++) lat0 += pts[i].g.lat;
+    lat0 = lat0 / pts.length;
+    var kx = 111.32 * Math.cos(lat0 * Math.PI / 180), ky = 110.57;
+    var minX = 1e12, maxX = -1e12, minY = 1e12, maxY = -1e12;
+    for (i = 0; i < pts.length; i++) {
+      pts[i].mx = pts[i].g.lng * kx;
+      pts[i].my = -pts[i].g.lat * ky;
+      if (pts[i].mx < minX) minX = pts[i].mx;
+      if (pts[i].mx > maxX) maxX = pts[i].mx;
+      if (pts[i].my < minY) minY = pts[i].my;
+      if (pts[i].my > maxY) maxY = pts[i].my;
+      if (i > 0) pts[i].km = geoKm(pts[i - 1].g, pts[i].g);
+    }
+    var pad = 46;
+    var spanX = Math.max(maxX - minX, 0.05);
+    var spanY = Math.max(maxY - minY, 0.05);
+    /* sc = px per km */
+    var sc = Math.min((MAP_W - pad * 2) / spanX, (MAP_H - pad * 2) / spanY);
+    if (!isFinite(sc) || sc <= 0) sc = 1;
+    if (sc > 400) sc = 400;
+    var cx = (minX + maxX) / 2, cy = (minY + maxY) / 2;
+    for (i = 0; i < pts.length; i++) {
+      pts[i].x = MAP_W / 2 + (pts[i].mx - cx) * sc;
+      pts[i].y = MAP_H / 2 + (pts[i].my - cy) * sc;
+    }
+    var adjusted = relaxPins(pts, 34, MAP_H);
+    /* 내용에 맞춰 위아래 여백을 줄입니다 (가로로 긴 코스가 세로로 비지 않게) */
+    var top = 1e12, bottom = -1e12;
+    for (i = 0; i < pts.length; i++) {
+      if (pts[i].y < top) top = pts[i].y;
+      if (pts[i].y > bottom) bottom = pts[i].y;
+    }
+    var wantH = (bottom - top) + 42 + 30 + 16;
+    var h = Math.max(180, Math.min(MAP_H, wantH));
+    var shift = h / 2 - (top - 42 + bottom + 30) / 2;
+    for (i = 0; i < pts.length; i++) {
+      pts[i].y = Math.min(h - 30, Math.max(42, pts[i].y + shift));
+    }
+    return { pts: pts, sc: sc, kmPerPx: 1 / sc, adjusted: adjusted, h: h, w: MAP_W };
+  }
+
+  function mapScaleBar(sc, h) {
+    /* sc = px per km — 100px 안쪽에서 떨어지는 보기 좋은 거리 */
+    var nice = [0.02, 0.05, 0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50, 100, 200];
+    var pick = nice[0], i;
+    for (i = 0; i < nice.length; i++) if (nice[i] * sc <= 100) pick = nice[i];
+    var px = pick * sc;
+    if (px < 18) px = 18;
+    var y = h - 16;
+    return '<g class="m-scale">' +
+        '<line x1="14" y1="' + y + '" x2="' + (14 + px).toFixed(1) + '" y2="' + y + '"/>' +
+        '<line x1="14" y1="' + (y - 4) + '" x2="14" y2="' + (y + 4) + '"/>' +
+        '<line x1="' + (14 + px).toFixed(1) + '" y1="' + (y - 4) + '" x2="' + (14 + px).toFixed(1) + '" y2="' + (y + 4) + '"/>' +
+        '<text x="' + (14 + px / 2).toFixed(1) + '" y="' + (y - 7) + '">' + fmtKm(pick) + '</text>' +
+      '</g>';
+  }
+
+  function mapSvgHtml(lay, selId) {
+    if (!lay) return '';
+    var pts = lay.pts, W = lay.w, H = lay.h, i, p, sel, out = '';
+    var grid = '';
+    for (i = 1; i <= 3; i++) {
+      grid += '<line x1="0" y1="' + (H * i / 4).toFixed(1) + '" x2="' + W + '" y2="' + (H * i / 4).toFixed(1) + '"/>';
+      grid += '<line x1="' + (W * i / 4).toFixed(1) + '" y1="0" x2="' + (W * i / 4).toFixed(1) + '" y2="' + H + '"/>';
+    }
+    var route = [];
+    for (i = 0; i < pts.length; i++) route.push(pts[i].x.toFixed(1) + ',' + pts[i].y.toFixed(1));
+
+    out += '<svg class="map-svg" viewBox="0 0 ' + W + ' ' + H + '" role="img" ' +
+      'aria-label="코스 명소 ' + pts.length + '곳의 위치와 이동 동선 지도">' +
+      '<rect class="m-bg" x="0" y="0" width="' + W + '" height="' + H + '" rx="14"/>' +
+      '<g class="m-grid">' + grid + '</g>';
+    if (pts.length > 1) {
+      out += '<polyline class="rt-halo" points="' + route.join(' ') + '"/>' +
+        '<polyline class="rt" points="' + route.join(' ') + '"/>';
+    }
+    /* 고른 핀과 이름표가 위로 오도록 마지막에 그립니다 */
+    var order = pts.slice().sort(function (a, b) {
+      return (a.spot.id === selId ? 1 : 0) - (b.spot.id === selId ? 1 : 0);
+    });
+    for (i = 0; i < order.length; i++) {
+      p = order[i];
+      sel = (p.spot.id === selId);
+      out += '<g class="pin' + (sel ? ' sel' : '') + '" data-map-pin="' + esc(p.spot.id) + '" ' +
+          'transform="translate(' + p.x.toFixed(1) + ',' + p.y.toFixed(1) + ')" role="button" ' +
+          'aria-label="' + esc(p.no + '번 ' + p.spot.name + (sel ? ', 선택됨' : '')) + '">' +
+        '<circle class="pin-hit" cx="0" cy="-17" r="25"/>' +
+        '<path class="pin-body" d="M0 0 L-6.3 -8 A11 11 0 1 1 6.3 -8 Z"/>' +
+        '<text class="pin-num" y="-13">' + p.no + '</text>' +
+        (sel ? '<circle class="pin-ring" cx="0" cy="-17" r="17" fill="none"/>' : '') +
+        '</g>';
+    }
+    if (!lay.adjusted) out += mapScaleBar(lay.sc, H);
+    out += '<g><path class="m-north-ic" d="M' + (W - 18) + ' 16 l-4 8 l4 -2.6 l4 2.6 z"/>' +
+      '<text class="m-north" x="' + (W - 18) + '" y="36">N</text></g>';
+    out += '<rect class="m-frame" x="0.5" y="0.5" width="' + (W - 1) + '" height="' + (H - 1) + '" rx="14"/>';
+    out += '</svg>';
+    return out;
+  }
+
+
+  function mapKakaoUrl(spot) {
+    var city = state.city ? cityById(state.city).name : '';
+    return 'https://map.kakao.com/link/search/' + encodeURIComponent(spot.name + ' ' + city);
+  }
+
+  function mapInfoHtml(id) {
+    var sp = spotById(id);
+    if (!sp) return '';
+    return '<div class="map-info">' +
+        '<div class="mi-head">' +
+          '<span class="mi-no" aria-hidden="true">' + (sp.no || '·') + '</span>' +
+          '<div class="mi-tt"><b>' + esc(sp.name) + '</b>' +
+            '<span>' + esc(sp.year) + ' · ' + esc(sp.era) + '</span></div>' +
+        '</div>' +
+        '<p class="mi-sum">' + esc(sp.summary) + '</p>' +
+        '<div class="mi-btns">' +
+          '<button class="primary" type="button" data-map-story="' + esc(sp.id) + '">📖 이야기 보기</button>' +
+          '<a class="btn-map" href="' + esc(mapKakaoUrl(sp)) + '" target="_blank" rel="noopener">🗺️ 길찾기</a>' +
+        '</div>' +
+      '</div>';
+  }
+
+  function mapRowsHtml(spots, selId) {
+    var prev = null, out = '';
+    spots.forEach(function (sp) {
+      var g = geoOf(sp);
+      var d = (g && prev) ? geoKm(prev, g) : null;
+      if (g) prev = g;
+      var on = (sp.id === selId);
+      out += '<button class="map-row' + (on ? ' sel' : '') + '" type="button" data-map-row="' + esc(sp.id) + '" aria-pressed="' + (on ? 'true' : 'false') + '">' +
+          '<span class="mr-no" aria-hidden="true">' + (sp.no || '·') + '</span>' +
+          '<span class="mr-body"><b>' + esc(sp.name) + '</b>' +
+            '<i>' + esc(sp.yearShort + ' · ' + sp.summary) + '</i></span>' +
+          '<span class="mr-dist">' + (d === null ? '출발' : '직선 ' + fmtKm(d)) + '</span>' +
+        '</button>';
+    });
+    return out;
+  }
+
+  function viewMap() {
+    var c = course();
+    if (!c) return '';
+    var spots = c.spots;
+    var lay = null;
+    try { lay = mapLayout(spots); } catch (e) { lay = null; }
+    var selId = null, i;
+    for (i = 0; i < spots.length; i++) if (spots[i].id === mapSelId) selId = mapSelId;
+    if (!selId && spots.length) selId = spots[0].id;
+    mapSelId = selId;
+
+    var head = '<h2 id="sheetTitle">🗺️ 코스 지도</h2>' +
+      '<p class="sheet-sub">' + esc(c.regionLabel) + ' · ' + esc(c.eraLabel) + ' · 명소 ' + spots.length + '곳을 순서대로</p>';
+
+    if (!lay) {
+      return head +
+        '<p class="map-note">이 코스의 명소 좌표를 아직 확인하지 못해 지도를 그리지 못했어요. 아래 목록과 명소 카드로 확인해 주세요.</p>' +
+        '<div class="map-list">' + mapRowsHtml(spots, selId) + '</div>';
+    }
+
+    return head +
+      '<div class="map-wrap">' +
+        '<div class="map-frame" id="mapStage">' + mapSvgHtml(lay, selId) + '</div>' +
+        '<p class="map-legend"><b>점선</b> = 이동 순서 · 숫자는 위 핀과 같아요 · 거리는 두 지점 사이 <b>직선거리</b>예요.' +
+          (lay.adjusted ? ' 핀 간격은 겹치지 않게 조금 조정했어요.' : '') + '</p>' +
+        '<div id="mapInfo">' + mapInfoHtml(selId) + '</div>' +
+        '<div class="map-list">' + mapRowsHtml(spots, selId) + '</div>' +
+        '<p class="map-note">핀을 누르면 그 명소의 이야기와 길찾기가 열려요. 실제 도로 안내는 <b>[길찾기]</b>에서 카카오맵으로 이어집니다.</p>' +
+      '</div>';
+  }
+
+  /* 핀·목록에서 명소를 고를 때: 지도와 아래 카드만 다시 그립니다(시트 스크롤은 그대로). */
+  function mapSelect(id) {
+    var c = course();
+    if (!c) return;
+    mapSelId = id;
+    var lay = null;
+    try { lay = mapLayout(c.spots); } catch (e) { lay = null; }
+    var stage = $('#mapStage');
+    if (stage && lay) stage.innerHTML = mapSvgHtml(lay, id);
+    var info = $('#mapInfo');
+    if (info) info.innerHTML = mapInfoHtml(id);
+    $$('.map-row').forEach(function (row) {
+      var on = row.getAttribute('data-map-row') === id;
+      if (on) row.classList.add('sel'); else row.classList.remove('sel');
+      row.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+
+  /* [이야기 보기] — 명소 상세를 열고 3분 옛날이야기 자리로 스크롤 */
+  function openSpotStory(id) {
+    openView({ kind: 'spot', id: id });
+    var body = $('#sheetBody');
+    var el = $('.story[data-story="' + id + '"]', body);
+    if (!body || !el) return;
+    var r = el.getBoundingClientRect(), br = body.getBoundingClientRect();
+    body.scrollTop = body.scrollTop + (r.top - br.top) - 40;
   }
 
   /* ---------- sheet 화면들 ---------- */
@@ -8508,6 +9152,7 @@
   function renderView(v) {
     if (!v) return '';
     if (v.kind === 'plan') return viewPlan();
+    if (v.kind === 'map') return viewMap();
     if (v.kind === 'spot') return viewSpot(v.id);
     if (v.kind === 'eats') return viewEats(v.spot || 'all');
     if (v.kind === 'stays') return viewStays();
@@ -8891,17 +9536,25 @@
       return;
     }
 
+    var mapPin = t.closest('[data-map-pin]');
+    if (mapPin) { mapSelect(mapPin.getAttribute('data-map-pin')); return; }
+    var mapRow = t.closest('[data-map-row]');
+    if (mapRow) { mapSelect(mapRow.getAttribute('data-map-row')); return; }
+    var mapStory = t.closest('[data-map-story]');
+    if (mapStory) { openSpotStory(mapStory.getAttribute('data-map-story')); return; }
+
     var openBtn = t.closest('[data-open]');
     if (openBtn) {
       if (!isReady()) return;
       var k = openBtn.getAttribute('data-open');
-      trackEvent(k === 'eats' ? 'open_eats' : (k === 'stays' ? 'open_stays' : 'open_sheet'),
+      trackEvent(k === 'eats' ? 'open_eats' : (k === 'stays' ? 'open_stays' : (k === 'map' ? 'open_map' : 'open_sheet')),
         { view: k, city: state.city, era: state.era, course: state.course });
       if (k === 'plan') openView({ kind: 'plan' });
       else if (k === 'eats') openView({ kind: 'eats', spot: openBtn.getAttribute('data-for') || 'all' });
       else if (k === 'stays') openView({ kind: 'stays' });
       else if (k === 'money') openView({ kind: 'guide' });
       else if (k === 'guide') openView({ kind: 'guide' });
+      else if (k === 'map') openView({ kind: 'map' });
       else if (k === 'final') {
         if (startFinal()) openView({ kind: 'final' });
       }
