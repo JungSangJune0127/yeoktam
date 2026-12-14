@@ -234,6 +234,81 @@
   }
   .badge-line.show { display: block; }
 
+  /* ---------- 추천 코스 1 · 2 전환 ---------- */
+  .course-switch {
+    display: flex; align-items: center; gap: 6px;
+    margin: 12px 0 0;
+    overflow-x: auto; scrollbar-width: none; padding: 1px 0;
+  }
+  .course-switch::-webkit-scrollbar { display: none; }
+  .course-switch[hidden] { display: none; }
+  .cs-label { flex: 0 0 auto; font-size: 10px; font-weight: 800; letter-spacing: .04em; color: var(--ink-3); }
+  .cs-pill {
+    flex: 0 0 auto;
+    appearance: none; font-family: inherit; cursor: pointer;
+    display: inline-flex; align-items: baseline; gap: 5px;
+    padding: 7px 12px; min-height: 38px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--card);
+    color: var(--ink-2);
+    box-shadow: var(--shadow-sm);
+    transition: transform .12s ease, background .15s ease, color .15s ease;
+  }
+  .cs-pill:active { transform: scale(0.97); }
+  .cs-pill .cs-n { font-size: 12px; font-weight: 800; }
+  .cs-pill .cs-t { font-size: 12.5px; font-weight: 700; }
+  .cs-pill .cs-c { font-size: 10px; font-weight: 800; color: var(--ink-3); }
+  .cs-pill[aria-pressed="true"] { background: var(--giwa); border-color: var(--giwa); color: var(--on-accent); }
+  .cs-pill[aria-pressed="true"] .cs-c { color: var(--gold-soft); }
+
+  /* ---------- 전체 역사 관람지 (접이식) ---------- */
+  .allsection {
+    margin-top: 12px;
+    border: 1px solid var(--line);
+    border-radius: 15px;
+    background: var(--card-2);
+    overflow: hidden;
+  }
+  .allsection[hidden] { display: none; }
+  .all-toggle {
+    width: 100%; appearance: none; font-family: inherit; cursor: pointer;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 11px 12px; min-height: 46px;
+    border: 0; background: transparent; color: var(--ink); text-align: left;
+  }
+  .all-head { font-family: 'Jua', sans-serif; font-size: 14.5px; line-height: 1.3; }
+  .all-meta { display: flex; align-items: center; gap: 5px; flex: 0 0 auto; }
+  .all-cnt { font-size: 10.5px; font-weight: 800; color: var(--ink-3); }
+  .all-chev { font-size: 14px; color: var(--ink-3); transition: transform .16s ease; }
+  .all-toggle.open .all-chev { transform: rotate(180deg); }
+  .all-body { padding: 2px 10px 10px; border-top: 1px solid var(--line-2); }
+  .all-body[hidden] { display: none; }
+  .as-item { padding: 10px 2px; border-bottom: 1px dashed var(--line-2); }
+  .as-item:last-of-type { border-bottom: 0; }
+  .as-line { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
+  .as-badge {
+    font-size: 9.5px; font-weight: 800; letter-spacing: .02em;
+    padding: 2px 6px; border-radius: 999px; background: var(--paper-2); color: var(--ink-2);
+  }
+  .as-badge.c1 { background: var(--blue-soft); color: var(--blue); }
+  .as-badge.c2 { background: var(--gold-soft); color: var(--gold); }
+  .as-badge.x { background: var(--paper); color: var(--ink-3); border: 1px dashed var(--line); }
+  .as-name { font-family: 'Jua', sans-serif; font-size: 15px; font-weight: 400; }
+  .as-year { font-size: 10.5px; font-weight: 800; color: var(--ink-3); }
+  .as-desc { margin: 3px 0 0; font-size: 12px; color: var(--ink-2); }
+  .as-info { margin: 2px 0 0; font-size: 10.5px; color: var(--ink-3); line-height: 1.5; }
+  .as-acts { display: flex; gap: 6px; margin-top: 7px; flex-wrap: wrap; }
+  .as-open, .as-map {
+    appearance: none; font-family: inherit; cursor: pointer; text-decoration: none;
+    display: inline-flex; align-items: center; min-height: 32px;
+    font-size: 11.5px; font-weight: 800;
+    padding: 4px 10px; border-radius: 9px;
+    border: 1px solid var(--giwa-2); color: var(--giwa-2); background: transparent;
+  }
+  .as-map { border-color: var(--line); color: var(--ink-2); }
+  .as-fine { margin: 8px 2px 2px; font-size: 10px; color: var(--ink-3); line-height: 1.6; }
+
   /* ---------- timeline ---------- */
   .timeline { position: relative; padding-left: 56px; }
   .timeline::before {
@@ -940,12 +1015,21 @@
     </section>
 
     <div id="courseBox">
+      <div class="course-switch" id="courseSwitch" role="group" aria-label="추천 코스 선택" hidden></div>
       <div class="tl-head">
         <h2 id="tlTitle">신라 연대순 명소 <span class="cnt">4곳</span></h2>
         <div class="stamps" id="stampGrid" role="img" aria-label="도장 현황"></div>
       </div>
       <p class="badge-line" id="badgeLine">🏯 도장을 다 모았어요.</p>
       <div class="timeline" id="spotList"></div>
+
+      <section class="allsection" id="allSpotsBox" hidden>
+        <button class="all-toggle" id="allToggle" type="button" aria-expanded="false" aria-controls="allList">
+          <span class="all-head" id="allTitle">📚 전체 역사 관람지 더보기</span>
+          <span class="all-meta"><span class="all-cnt" id="allCount">0곳</span><span class="all-chev" aria-hidden="true">⌄</span></span>
+        </button>
+        <div class="all-body" id="allList" hidden></div>
+      </section>
 
       <div class="money-cta">
         <div class="flow" aria-label="이어지는 곳">
@@ -958,7 +1042,7 @@
       </div>
 
       <footer class="src" id="courseSrc">
-        <b>자료 확인</b> 2026.12.14 · 역탐 v1.2
+        <b>자료 확인</b> 2026.12.14 · 역탐 v1.3
       </footer>
     </div>
   </main>
@@ -2030,6 +2114,332 @@
       map: 'https://map.kakao.com/link/search/' + encodeURIComponent('나인트리 프리미어 호텔 인사동'),
       feeBase: 239800
     }
+  ];
+
+  /* =========================================================
+     서울 · 조선 — 코스 2 (사직단 · 종묘 · 창경궁 · 덕수궁)
+     관람료·관람시간·휴관일: 궁능유적본부(royal.khs.go.kr) 관람안내,
+     국가유산포털, 서울시 사직공원 안내(2026.12 조회).
+     ========================================================= */
+  var SEASONS_SEOUL_C2 = [
+    {
+      id: 'winter', label: '12월 겨울', emoji: '❄️',
+      title: '12월의 서울 — 밤 9시까지 여는 궁, 해 지면 등불 켜진 마당',
+      sub: '창경궁·덕수궁은 21시까지 열어요. 종묘는 16:30에 입장이 끝나니 첫날 오전에 넣으세요.',
+      line: '낮엔 종묘, 밤엔 창경궁',
+      tips: [
+        '12월 종묘는 09:00~17:30(입장 마감 16:30)이고 화요일은 휴관이에요.',
+        '창경궁·덕수궁은 09:00~21:00(입장 마감 20:00) — 해가 진 뒤가 오히려 조용해요.',
+        '창경궁과 덕수궁은 월요일이 휴관, 종묘는 화요일이 휴관이에요. 월요일엔 종묘·사직단만, 화요일엔 창경궁·덕수궁만 열어요.',
+        '종묘는 월·목·금요일이 해설 관람(1회 200명, 인터넷 100명 예약)이라 시간을 맞춰야 해요.'
+      ],
+      route: [
+        ['1일차 09:30', '사직단', '단 앞에서 20분 — 무료·상시 개방'],
+        ['1일차 11:00', '점심 · 경복궁식당', '사직로 101, 미나리 샤브칼국수'],
+        ['1일차 13:00', '종묘', '해설 시간 맞춰 입장 — 약 1시간'],
+        ['1일차 15:30', '숙소에서 쉬기', '종로에서 저녁, 아이 체력 회복'],
+        ['2일차 10:00', '창경궁', '춘당지와 대온실 — 1시간 30분'],
+        ['2일차 12:00', '점심 · 혜화칼국수', '국시와 생선튀김, 대학로 골목'],
+        ['2일차 14:00', '덕수궁', '석조전·중명전, 21시까지 여유 있게']
+      ],
+      stayPick: 'shilla_gwang'
+    },
+    {
+      id: 'autumn', label: '10월 가을', emoji: '🍂',
+      title: '10월의 서울 — 종묘 숲길의 단풍, 밤까지 걷는 궁',
+      sub: '3~10월엔 종묘가 18시까지, 창경궁·덕수궁은 21시까지예요. 해가 길어 하루가 넉넉합니다.',
+      line: '단풍 든 종묘 숲, 밤의 궁',
+      tips: [
+        '3~5월·9~10월 종묘는 09:00~18:00(입장 마감 17:00)이에요.',
+        '창경궁 춘당지 단풍은 10월 말이 절정이에요. 밤 조명이 켜지면 더 좋습니다.',
+        '사직단은 상시 개방이고 무료 — 아침 산책 겸 들르기 좋아요.',
+        '덕수궁 돌담길은 낙엽이 깔리는 11월 초가 가장 예뻐요.'
+      ],
+      route: [
+        ['1일차 10:00', '종묘', '정전 마당과 숲길, 해설 1시간'],
+        ['1일차 12:00', '점심 · 을지면옥', '종로3가, 냉면과 편육'],
+        ['1일차 14:00', '덕수궁', '석조전과 정관헌, 돌담길 산책'],
+        ['1일차 17:00', '숙소에서 쉬기', '광화문에서 저녁'],
+        ['2일차 09:30', '사직단', '아침 단 앞, 사직공원 산책'],
+        ['2일차 11:00', '점심 · 체부동잔치집', '자하문로, 잔치국수와 전'],
+        ['2일차 13:30', '창경궁', '춘당지 단풍 — 2시간']
+      ],
+      stayPick: 'ninetree_insa'
+    },
+    {
+      id: 'spring', label: '봄·여름', emoji: '🌸',
+      title: '봄·여름의 서울 — 궁 마당의 꽃, 저녁까지 열린 문',
+      sub: '6~8월엔 종묘가 18:30까지예요. 한낮을 피해 아침과 저녁으로 나누면 훨씬 편합니다.',
+      line: '낮엔 그늘, 저녁엔 궁',
+      tips: [
+        '6~8월 종묘는 09:00~18:30(입장 마감 17:30)이에요.',
+        '창경궁 벚꽃은 4월 초, 춘당지 둘레가 가장 좋아요.',
+        '사직단과 종묘 숲길은 그늘이 많아 한낮에도 걷기 괜찮아요.',
+        '덕수궁은 21시까지 열어요. 해 질 무렵 들어가면 조명 켜진 정관헌을 볼 수 있어요.'
+      ],
+      route: [
+        ['1일차 09:00', '사직단', '아침 단 앞, 인왕산 아래 산책'],
+        ['1일차 10:30', '종묘', '숲길이 시원해요 — 해설 1시간'],
+        ['1일차 12:30', '점심 · 을지면옥', '여름엔 비빔냉면'],
+        ['1일차 15:00', '숙소에서 쉬기', '한낮 더위 피하기'],
+        ['1일차 18:30', '창경궁', '해 질 무렵 춘당지'],
+        ['2일차 10:00', '덕수궁', '석조전과 중명전, 실내 위주'],
+        ['2일차 12:30', '점심 · 졍동국시', '정동길, 만두국과 칼국수']
+      ],
+      stayPick: 'ninetree_insa'
+    }
+  ];
+
+  var SPOTS_SEOUL_C2 = [
+    {
+      id: 'seoul-sajik', no: 1, name: '사직단',
+      yearShort: '1395', year: '1395년',
+      person: '태조 · 세종', cardPerson: '태조 · 세종', people: ['태조 이성계', '세종'],
+      summary: '땅과 곡식의 신에게 제사 지낸 나라의 제단',
+      era: '조선 · 제단', addr: '서울 종로구 사직로 89',
+      facts: ['1395년 조성', '사적 제121호', '상시 개방 · 무료'],
+      fee: '무료 (상시 개방 · 주차 없음)',
+      seasonNotes: {
+        autumn: '<b>10월</b> 단 앞 은행나무가 노랗게 물들어요. 아침 산책 겸 20분이면 충분해요.',
+        winter: '<b>12월</b> 그늘이 없어 바람이 세요. 모자와 장갑을 챙기세요. 상시 개방이라 시간 걱정은 없어요.',
+        spring: '<b>봄·여름</b> 사직공원 숲이 우거져 한낮에도 걷기 좋아요. 물을 챙기세요.'
+      },
+      adult: '태조 4년(1395) 한양에 도읍을 정하면서 궁궐·종묘와 함께 지은 국가 제단입니다. 동쪽 단에는 땅의 신(사)을, 서쪽 단에는 곡식의 신(직)을 모셨고 신위는 북쪽에 두었어요. 나라의 살림이 땅과 곡식에 기대어 있다는 생각을 배치에 담은 것입니다. 봄·가을·겨울 1년에 세 번 제사를 지냈고, 가뭄이 들면 왕이 직접 기우제를 올렸습니다. 일제강점기에 제사는 끊겼고 지금은 단터와 정문(보물 제177호)이 남아 사직공원 안에 있습니다.',
+      peopleNote: '제사는 왕이 직접 나서는 큰일이었습니다. 세종은 사직단에서 비를 비는 기우제를 여러 번 올렸고, 그때 백성들이 함께 모였어요. 단 앞에 서면 “임금도 하늘과 땅 앞에서는 고개를 숙였다”는 이야기를 아이에게 해 줄 수 있습니다.',
+      storyTitle: '땅과 곡식을 모신 단',
+      storyLen: '약 3분 · 사직단 앞에서',
+      story: [
+        ['kid', '여기가 궁궐이야? 담장이 있어.'],
+        ['mom', '궁궐은 아니야. 나라의 제단이야. 땅의 신과 곡식의 신에게 제사를 지내던 곳이지.'],
+        ['narr', '1395년, 조선은 한양으로 수도를 옮기면서 궁궐과 종묘, 그리고 이 사직단을 함께 지었어. 나라가 서려면 임금의 집만 있어서는 안 된다고 생각한 거야.'],
+        ['kid', '왜 땅하고 곡식이야?'],
+        ['mom', '사람이 먹고 사는 게 결국 그 둘에서 나오니까. 곡식이 안 되면 나라가 흔들렸어. 그래서 임금이 직접 와서 비를 빌었어.'],
+        ['narr', '단은 두 개야. 동쪽은 땅의 신, 서쪽은 곡식의 신. 가운데가 아니라 나란히 서 있어. 둘 다 똑같이 중요하다는 뜻이지.'],
+        ['kid', '여기서 제사 지내면 뭐가 달라져?'],
+        ['mom', '글쎄, 비가 왔는지는 알 수 없지. 그래도 온 나라가 같이 마음을 모았다는 건 큰 일이야.'],
+        ['narr', '지금은 제사를 지내지 않아. 일제강점기에 끊겼거든. 그래도 단터와 정문은 그대로 남아 있어.'],
+        ['kid', '저기 올라가도 돼?'],
+        ['mom', '단에는 올라갈 수 없어. 대신 앞에 서서 소리 한번 내볼까? 여기는 조용해야 하는 곳이니까 아주 작게.'],
+        ['narr', '담장 밖은 사직공원이야. 아이들이 뛰어노는 소리가 들려. 600년 전에도 이 근처엔 사람 사는 동네가 있었어.']
+      ],
+      parentTip: '상시 개방이고 무료예요. 단 위에는 올라갈 수 없고, 주차 공간이 없어 경복궁역 1번 출구에서 걸어오세요(약 5분). 그늘이 적으니 모자를 챙기세요.',
+      quiz: [
+        { q: '사직단은 땅의 신과 곡식의 신에게 제사 지내던 곳이다.', a: true, why: '동쪽에 땅의 신(사), 서쪽에 곡식의 신(직)을 모신 두 개의 단이에요.' },
+        { q: '사직단에 들어가려면 관람료를 내야 한다.', a: false, why: '사직단은 무료이고 상시 개방이에요. 사직공원 안에 있어요.' }
+      ],
+      eats: [
+        {
+          name: '경복궁식당', dist: '사직단 도보 8분 · 사직로 101 지하1층',
+          menu: '미나리 샤브칼국수 11,000원 · 샤브 소고기 11,000원 · 만두전골 11,000원 · 해물파전 18,000원',
+          kid: '유아용 의자가 있어요. 샤브 칼국수는 맵지 않게 주문할 수 있고 국물이 순해요.',
+          note: '매일 10:00~20:00 · 주차 불가 · 02-725-6561',
+          map: 'https://map.kakao.com/link/search/' + encodeURIComponent('경복궁식당'),
+          feeBase: 44000
+        },
+        {
+          name: '체부동잔치집', dist: '사직단에서 차 5분 · 자하문로1길 16',
+          menu: '잔치국수 5,000원(대 6,000) · 들깨칼국수 10,000원 · 김치말이국수 7,000원 · 해물파전',
+          kid: '잔치국수가 순해 아이 한 그릇으로 딱이에요. 아기의자는 없어요.',
+          note: '매일 11:00~22:30 · 주차 없음 · 주말 점심 대기 10~20분',
+          map: 'https://map.kakao.com/link/search/' + encodeURIComponent('체부동잔치집'),
+          feeBase: 30000
+        }
+      ]
+    },
+    {
+      id: 'seoul-jongmyo', no: 2, name: '종묘',
+      yearShort: '1395', year: '1395년',
+      person: '태조 · 세종', cardPerson: '태조 · 세종', people: ['태조 이성계', '세종', '정도전'],
+      summary: '조선 왕과 왕비의 신주를 모신 사당',
+      era: '조선 · 사당', addr: '서울 종로구 종로 157',
+      facts: ['1395년 건립', '유네스코 세계유산(1995)', '화요일 휴무'],
+      fee: '어른 1,000 / 만 24세 이하·65세 이상 무료 / 문화가 있는 날 무료',
+      seasonNotes: {
+        autumn: '<b>10월</b> 18시까지(입장 마감 17:00). 정전 마당과 숲길 단풍이 좋아요.',
+        winter: '<b>12월</b> 17:30에 닫아요(입장 마감 16:30). 화요일은 휴관 — 마지막 해설은 16:20이에요.',
+        spring: '<b>봄·여름</b> 6~8월은 18:30까지. 숲길이 시원해 한낮에도 걷기 좋아요.'
+      },
+      adult: '1395년 태조가 한양으로 도읍을 옮기며 지은 왕실 사당입니다. 왕과 왕비의 신주를 모시고 제사를 지냈어요. 정전은 왕과 왕비의 신주를 모신 본전이고, 영녕전은 대를 이어 모시는 별묘입니다. 정전은 국보로 지정되어 있고, 1995년 유네스코 세계유산에 올랐습니다. 일제강점기에 제사가 끊겼다가 광복 뒤 되살아났고, 2001년에는 종묘제례와 종묘제례악이 유네스코 인류무형문화유산이 되었어요. 지금도 매년 5월 첫째 일요일에 제례를 지냅니다.',
+      peopleNote: '<b>태조</b>가 지었고 <b>세종</b>이 정리했습니다. 세종은 종묘 제례에 쓰는 음악, 종묘제례악을 만들었어요. 600년이 지난 지금도 5월이면 같은 음악이 이 마당에 울립니다.',
+      storyTitle: '600년 동안 이어진 제사',
+      storyLen: '약 3분 · 정전 마당에서',
+      story: [
+        ['kid', '여기는 궁궐이 아니야?'],
+        ['mom', '응, 여기는 왕의 집이 아니라 왕의 조상에게 인사하는 집이야. 사당이라고 해.'],
+        ['narr', '1395년 태조가 한양으로 수도를 옮기며 가장 먼저 지은 것 중 하나가 종묘야. 새 나라를 세우면 조상에게 알려야 했거든.'],
+        ['kid', '저 긴 건물에 뭐가 있어?'],
+        ['mom', '정전이야. 조선의 왕과 왕비 신주가 한 칸에 한 분씩 모셔져 있어. 앞에는 제사를 지내는 넓은 마당이 있고.'],
+        ['narr', '지붕이 아주 길고 낮아. 궁궐처럼 높이 솟지 않았어. 조상 앞에서는 낮추는 게 예의라고 생각한 거지.'],
+        ['kid', '신주가 뭐야?'],
+        ['mom', '돌아가신 분의 이름을 나무에 적어 모신 거야. 그 앞에서 자손들이 절을 하고 이야기를 전했어.'],
+        ['narr', '제사에는 음악이 함께했어. 세종이 만든 종묘제례악은 지금도 그대로 연주돼. 600년 동안 같은 곡이 이 마당에서 울린 거야.'],
+        ['kid', '600년이면 우리 할아버지 할아버지보다도 오래야?'],
+        ['mom', '훨씬 오래지. 그래서 종묘는 1995년에 세계유산이 됐어. 세계가 이 긴 시간을 같이 기억하기로 한 거야.'],
+        ['narr', '마당을 걸을 땐 조용히. 여기는 지금도 인사를 하는 곳이니까.']
+      ],
+      parentTip: '화요일은 휴관이에요. 월·목·금은 해설사와 함께하는 시간제 관람(1회 200명, 인터넷 100명 예약)이고, 토·일·공휴일은 예약 없이 자유 관람이에요. 12월은 16:30에 입장이 끝납니다.',
+      quiz: [
+        { q: '종묘는 왕이 살던 궁궐이다.', a: false, why: '살림집이 아니라 왕과 왕비의 신주를 모신 사당이에요. 1995년 세계유산 등재.' },
+        { q: '종묘제례와 종묘제례악은 유네스코 인류무형문화유산이다.', a: true, why: '2001년에 등재됐고, 지금도 매년 5월 첫째 일요일에 제례를 지내요.' }
+      ],
+      eats: [
+        {
+          name: '을지면옥', dist: '종묘 도보 12분 · 종로3가역 5번 출구 234m',
+          menu: '평양냉면 15,000원 · 온면 15,000원 · 편육 30,000원 · 소고기국밥 13,000원',
+          kid: '겨울엔 온면이 좋아요. 냉면 육수는 슴슴해 아이도 한두 젓갈은 먹을 만해요.',
+          note: '매일 11:00~21:00(브레이크 15:00~17:00) · 일요일 휴무 · 주차 불가 · 02-2266-7052',
+          map: 'https://map.kakao.com/link/search/' + encodeURIComponent('을지면옥'),
+          feeBase: 60000
+        }
+      ]
+    },
+    {
+      id: 'seoul-changgyeong', no: 3, name: '창경궁',
+      yearShort: '1418', year: '1418년',
+      person: '세종 · 성종', cardPerson: '세종 · 성종', people: ['태종', '세종', '성종'],
+      summary: '아버지를 위해 지은 궁, 밤 9시까지 여는 궁궐',
+      era: '조선 · 궁궐', addr: '서울 종로구 창경궁로 185',
+      facts: ['1418년 수강궁', '1483년 창경궁', '유네스코 세계유산(1997)'],
+      fee: '어른 1,000 / 만 24세 이하·65세 이상 무료 / 한복 무료',
+      seasonNotes: {
+        autumn: '<b>10월</b> 춘당지 단풍이 절정이에요. 밤 조명이 켜지면 물 위에 비쳐요.',
+        winter: '<b>12월</b> 21시까지 열어요(입장 마감 20:00). 눈 온 날 춘당지가 특히 고요해요.',
+        spring: '<b>봄·여름</b> 4월 초 벚꽃, 여름엔 춘당지 그늘이 시원해요.'
+      },
+      adult: '1418년 세종이 왕위를 물려준 태종을 모시려고 지은 수강궁에서 시작했습니다. 1483년 성종이 넓혀 창경궁이라 이름 지었어요. 창덕궁과 담 하나로 이어져 두 궁을 함께 동궐이라 불렀습니다. 궁 안 춘당지는 원래 논이던 곳을 연못으로 만든 것이고, 대온실은 1909년에 지은 우리나라 첫 서양식 온실이에요. 일제강점기에는 동물원과 식물원이 들어선 창경원이 되었다가 1983년에 창경궁으로 이름을 되찾았고, 1997년 창덕궁과 함께 세계유산에 올랐습니다.',
+      peopleNote: '<b>세종</b>이 아버지 <b>태종</b>을 위해 지은 집이 이 궁의 출발이에요. 아들이 아버지를 생각해 지은 집이 600년 뒤에도 남아 있다는 것, 그것이 이 궁의 첫 이야기입니다. <b>성종</b>은 이 궁에서 신하들과 책을 읽고 학문을 논했어요.',
+      storyTitle: '아버지를 위해 지은 궁',
+      storyLen: '약 3분 · 춘당지에서',
+      story: [
+        ['kid', '이 궁은 누가 지었어?'],
+        ['mom', '세종이야. 아버지 태종을 위해 지었어. 임금 자리에서 물러난 아버지가 편히 지낼 집이 필요했거든.'],
+        ['narr', '1418년, 세종은 왕이 되자마자 수강궁을 지었어. 그리고 65년 뒤 성종이 이 집을 넓혀 창경궁이라는 이름을 붙였지.'],
+        ['kid', '창덕궁이랑 붙어 있어?'],
+        ['mom', '응, 담 하나만 사이에 있어. 그래서 두 궁을 합쳐 동궐이라고 불렀어.'],
+        ['narr', '이 연못 이름은 춘당지야. 원래는 임금이 직접 농사를 짓던 논이었어. 나라의 근본이 곡식이라는 걸 임금도 잊지 않으려고 했던 거지.'],
+        ['kid', '저 유리집은 뭐야?'],
+        ['mom', '대온실이야. 1909년에 지은 우리나라 첫 서양식 온실. 겨울에도 꽃을 피우려고 만든 집이야.'],
+        ['narr', '일제강점기에는 여기에 동물원이 들어왔어. 이름도 창경원으로 바뀌었지. 궁이 사람들 놀이터가 된 거야.'],
+        ['kid', '그럼 동물은 어디 갔어?'],
+        ['mom', '1983년에 궁 이름을 되찾으면서 동물원은 다른 곳으로 옮겼어. 지금은 다시 조용한 궁이야.'],
+        ['narr', '밤 9시까지 열어. 해가 진 뒤 춘당지에 등불이 켜지면 물 위에 하나 더 궁이 생겨.'],
+        ['kid', '우리 밤에도 와?'],
+        ['mom', '그래, 오늘 저녁에 한 번 더 오자. 낮에 본 것과 다른 얼굴일 거야.']
+      ],
+      parentTip: '월요일이 휴관이에요. 09:00~21:00(입장 마감 20:00)이라 저녁 산책도 좋아요. 창덕궁과 이어져 하루에 두 궁을 걸을 수 있지만, 아이와는 한 곳만 골라도 충분합니다.',
+      quiz: [
+        { q: '창경궁은 세종이 아버지 태종을 위해 지은 수강궁에서 시작했다.', a: true, why: '1418년 수강궁으로 지었고, 1483년 성종 때 창경궁이 되었어요.' },
+        { q: '창경궁은 밤에는 문을 닫아 들어갈 수 없다.', a: false, why: '09:00~21:00(입장 마감 20:00)까지 열어요. 월요일만 휴관입니다.' }
+      ],
+      eats: [
+        {
+          name: '혜화칼국수', dist: '창경궁 도보 10분 · 혜화역 1번 출구 437m',
+          menu: '국시 12,000원 · 생선튀김 20,000원(소) · 수육 20,000원(소) · 녹두빈대떡 15,000원',
+          kid: '국시는 멸치육수라 순해요. 생선튀김은 가시를 발라 주세요.',
+          note: '매일 11:00~21:00(브레이크 15:00~16:00, 라스트오더 20:30) · 주차 없음 · 02-743-8212 · 예약 없이 현장 대기',
+          map: 'https://map.kakao.com/link/search/' + encodeURIComponent('혜화칼국수'),
+          feeBase: 45000
+        },
+        {
+          name: '학림다방', dist: '창경궁 도보 12분 · 혜화역 3번 출구 10m',
+          menu: '아메리카노 5,000원(아이스 6,000) · 비엔나커피 6,500원 · 전통차 5,500원 · 크림치즈케이크 6,500원',
+          kid: '아이는 유자차나 파르페가 좋아요. 2층 창가 자리가 조용해요.',
+          note: '매일 10:00~23:00(라스트오더 22:00) · 1956년 개업 · 주차 없음(옆 골목 공영주차장) · 02-742-2877',
+          map: 'https://map.kakao.com/link/search/' + encodeURIComponent('학림다방'),
+          feeBase: 26000
+        }
+      ]
+    },
+    {
+      id: 'seoul-deoksu', no: 4, name: '덕수궁',
+      yearShort: '1593', year: '1593년',
+      person: '선조 · 고종', cardPerson: '선조 · 고종', people: ['선조', '고종', '명성황후'],
+      summary: '임진왜란 뒤 왕의 집이 되어 황궁이 된 곳',
+      era: '조선 · 황궁', addr: '서울 중구 세종대로 99',
+      facts: ['1593년 선조의 거처', '1897년 대한제국 황궁', '월요일 휴무'],
+      fee: '어른 1,000 / 만 24세 이하·65세 이상 무료 / 석조전은 사전예약',
+      seasonNotes: {
+        autumn: '<b>10월</b> 돌담길 낙엽이 좋아요. 21시까지 열어 저녁 관람도 됩니다.',
+        winter: '<b>12월</b> 21시까지(입장 마감 20:00). 조명 켜진 정관헌이 겨울밤에 예뻐요.',
+        spring: '<b>봄·여름</b> 대한문 앞 분수와 돌담길 그늘이 시원해요.'
+      },
+      adult: '원래는 성종의 어머니 인수대비의 집이었습니다. 1593년 임진왜란 중에 선조가 이곳에 머물며 궁으로 쓰기 시작했고, 1897년 고종이 대한제국을 세우면서 황궁이 되었어요. 석조전(1909)은 대한제국의 서양식 접견실, 중명전은 1905년 을사늑약이 체결된 곳, 돈덕전은 1902년 외교의 장이었습니다. 1907년 고종이 아들에게 왕위를 넘긴 뒤 이 궁에 머물렀고, 그때부터 덕수궁이라는 이름으로 불렸습니다.',
+      peopleNote: '<b>고종</b>은 이곳에서 대한제국을 선포하고 황제가 되었습니다. <b>명성황후</b>가 이 궁에서 일본인에게 해를 입은 것도 1895년의 일이에요. 정동길을 걸으면 그 시대 건물들이 이어집니다.',
+      storyTitle: '왕의 집이 황궁이 되기까지',
+      storyLen: '약 3분 · 대한문 앞에서',
+      story: [
+        ['kid', '이 궁은 처음부터 임금님 궁이었어?'],
+        ['mom', '아니야. 원래는 왕의 어머니 집이었어. 1593년, 전쟁 중에 선조가 이 집에 머물면서 궁이 됐지.'],
+        ['narr', '임진왜란 때 한양의 궁궐이 다 불탔어. 돌아온 임금은 살 집이 없었지. 그래서 남아 있던 큰 집에 들어가 나라를 다스렸어.'],
+        ['kid', '그럼 이 집이 제일 오래된 궁이야?'],
+        ['mom', '집은 오래됐지만 궁이 된 건 늦어. 그리고 1897년, 고종이 대한제국을 세우면서 여기가 황궁이 됐어.'],
+        ['narr', '그때 지은 석조전은 돌로 만든 서양식 집이야. 황제가 외국 손님을 만나던 곳이지. 지금은 안이 박물관처럼 꾸며져 있어.'],
+        ['kid', '돌로 집을 지었어?'],
+        ['mom', '응, 1909년에. 우리나라에 처음 생긴 그런 건물이야. 유리창이 크고 계단이 넓어.'],
+        ['narr', '담 옆 정동길에는 100년도 더 된 건물이 이어져. 정동제일교회, 옛 러시아 공사관 터, 이화학당. 한 걸음마다 시대가 바뀌어.'],
+        ['kid', '임금님이 여기서 뭐 했어?'],
+        ['mom', '나라를 잃어 가는 시간을 견뎠어. 1905년 을사늑약도 바로 옆 중명전에서 맺어졌어.'],
+        ['narr', '그래서 이 궁은 다른 궁과 달라. 기쁜 이야기보다 견딘 이야기가 많은 곳이야.'],
+        ['kid', '우리 조용히 걷자.'],
+        ['mom', '그래, 오늘은 조용히 걷자.']
+      ],
+      parentTip: '월요일이 휴관이에요. 09:00~21:00(입장 마감 20:00)이라 저녁에도 좋아요. 석조전은 인터넷 사전예약제이고, 돌담길 산책은 무료입니다.',
+      quiz: [
+        { q: '덕수궁은 처음부터 임금이 사는 궁궐이었다.', a: false, why: '원래 인수대비의 집이었고, 1593년 선조가 머물며 궁이 되었어요.' },
+        { q: '덕수궁은 09:00~21:00까지 열어 저녁에도 볼 수 있다.', a: true, why: '입장 마감은 20:00이고, 월요일은 휴관이에요.' }
+      ],
+      eats: [
+        {
+          name: '졍동국시', dist: '덕수궁 도보 3분 · 정동길 5 지층',
+          menu: '졍동칼국수 12,000원 · 만두국 12,000원 · 졍동국밥 13,000원 · 손만두 9,000원',
+          kid: '만두국이 순하고 양도 넉넉해요. 가게 계단이 가파르니 손을 꼭 잡으세요.',
+          note: '월~금 11:30~21:00(브레이크 14:00~16:00) · 토 11:30~20:00 · 일요일 휴무 · 02-732-0114',
+          map: 'https://map.kakao.com/link/search/' + encodeURIComponent('졍동국시'),
+          feeBase: 40000
+        }
+      ]
+    }
+  ];
+
+  /* 서울 · 조선 전체 관람지 — 코스 1·2 + 답사용 추가 명소.
+     tag: c1 / c2 / x(추가 명소), spotId가 있으면 앱 안 상세로 바로 열립니다. */
+  var ALL_SPOTS_SEOUL = [
+    { name: '경복궁', year: '1395', tag: 'c1', spotId: 'seoul-gyeongbok',
+      desc: '조선의 법궁 — 근정전과 경회루',
+      info: '09:00~17:00(12월) · 어른 3,000원 · 화요일 휴무' },
+    { name: '한양도성 · 낙산', year: '1396', tag: 'c1', spotId: 'seoul-hanyang',
+      desc: '도시를 감싼 18.6km 성벽 — 성돌에 남은 이름',
+      info: '성곽길 무료·24시간 · 한양도성박물관 무료(월요일 휴관)' },
+    { name: '창덕궁과 후원', year: '1405', tag: 'c1', spotId: 'seoul-changdeok',
+      desc: '왕이 가장 오래 머문 궁 — 비밀의 정원 후원',
+      info: '09:00~17:30(12월) · 전각 3,000원 + 후원 5,000원 · 월요일 휴무' },
+    { name: '북촌 한옥마을', year: '18~19세기', tag: 'c1', spotId: 'seoul-bukchon',
+      desc: '궁 옆 양반 동네 — 지금도 사람이 사는 골목',
+      info: '무료 · 관광 방문 10:00~17:00 · 주민 거주지' },
+    { name: '사직단', year: '1395', tag: 'c2', spotId: 'seoul-sajik',
+      desc: '땅과 곡식의 신에게 제사 지낸 나라의 제단',
+      info: '상시 개방 · 무료 · 주차 없음' },
+    { name: '종묘', year: '1395', tag: 'c2', spotId: 'seoul-jongmyo',
+      desc: '왕과 왕비의 신주를 모신 사당 — 600년 제사',
+      info: '11~1월 09:00~17:30 · 어른 1,000원 · 화요일 휴무' },
+    { name: '창경궁', year: '1418', tag: 'c2', spotId: 'seoul-changgyeong',
+      desc: '아버지를 위해 지은 궁 — 밤 9시까지',
+      info: '09:00~21:00 · 어른 1,000원 · 월요일 휴무' },
+    { name: '덕수궁', year: '1593', tag: 'c2', spotId: 'seoul-deoksu',
+      desc: '임진왜란 뒤 왕의 집 — 대한제국의 황궁',
+      info: '09:00~21:00 · 어른 1,000원 · 월요일 휴무' },
+    { name: '경희궁', year: '1616', tag: 'x',
+      desc: '광해군이 세운 서쪽 궁궐 — 지금은 학교 마당',
+      info: '09:00~18:00 · 무료 · 월요일 휴관 · 1월 1일 휴관' },
+    { name: '운현궁', year: '1863', tag: 'x',
+      desc: '흥선대원군의 집 — 고종이 태어나 자란 곳',
+      info: '09:00~18:00(11~3월) · 무료 · 월요일 휴관' },
+    { name: '보신각', year: '1396', tag: 'x',
+      desc: '도성 문을 여닫던 종 — 제야의 종',
+      info: '거리에서 상시 관람 · 무료 · 타종행사 화~일 11:00~12:10' },
+    { name: '남산 봉수대', year: '1394', tag: 'x',
+      desc: '전국 봉화를 모아 도성에 알린 중앙 봉수대',
+      info: '상시 개방 · 무료 · 봉화의식 화~일 11:00~12:10' }
   ];
 
   /* =========================================================
@@ -6956,6 +7366,7 @@
     },
     seoul_joseon: {
       region: 'seoul', regionLabel: '서울', era: 'joseon', eraLabel: '조선',
+      courseLabel: '코스 1', courseName: '왕실·북촌', tag: '',
       heroSub: '아이와 걷는 한양 630년 · 연도순으로 고르고, 필요할 때만 펼쳐요',
       head: '조선 한양 연대순 명소',
       badge: '한양 성곽 해설사',
@@ -6963,7 +7374,23 @@
         '입장료·관람시간: 궁능유적본부 관람시간·관람요금 안내, 서울시 한양도성박물관, 종로구 북촌 특별관리지역 안내(2026.12 조회).',
         '맛집·숙소: 네이버·카카오 지도 등록 정보와 방문 후기(2026년 10~12월), 예약처 공개 요금(2026.12.14 조회).'
       ],
-      seasons: SEASONS_SEOUL, spots: SPOTS_SEOUL, stays: STAYS_SEOUL, near: []
+      seasons: SEASONS_SEOUL, spots: SPOTS_SEOUL, stays: STAYS_SEOUL, near: [],
+      allSpots: ALL_SPOTS_SEOUL,
+      altCourses: [
+        {
+          id: 'c2', label: '코스 2', name: '종묘·궁궐', tag: 'c2',
+          region: 'seoul', regionLabel: '서울', era: 'joseon', eraLabel: '조선',
+          courseLabel: '코스 2', courseName: '종묘·궁궐',
+          heroSub: '제사와 궁궐로 읽는 한양 · 사직단에서 덕수궁까지',
+          head: '종묘·궁궐 연대순 명소',
+          badge: '종묘 제례 해설사',
+          src: [
+            '입장료·관람시간: 궁능유적본부 관람시간·관람요금 안내(사직단·종묘·창경궁·덕수궁), 국가유산포털 종묘 안내, 서울시 사직공원 안내(2026.12 조회).',
+            '맛집·숙소: 카카오·네이버 지도 등록 정보와 방문 후기(2025~2026년), 예약처 공개 요금(2026.12.14 조회).'
+          ],
+          seasons: SEASONS_SEOUL_C2, spots: SPOTS_SEOUL_C2, stays: STAYS_SEOUL, near: []
+        }
+      ]
     },
     gangneung_joseon: {
       region: 'gangneung', regionLabel: '강릉', era: 'joseon', eraLabel: '조선',
@@ -7177,7 +7604,7 @@
   };
 
   /* 13개 도시 모두 연대순 코스가 있고, 따로 예고 화면을 두지 않습니다 */
-  var state = { season: 'winter', city: 'gyeongju', era: 'three', group: 'all', mood: 'all' };
+  var state = { season: 'winter', city: 'gyeongju', era: 'three', group: 'all', mood: 'all', course: 'c1' };
 
   /* sheet 화면 스택 — 뒤로 가기로 한 단계씩 돌아갑니다 */
   var stack = [];
@@ -7225,8 +7652,34 @@
       return okGroup && okMood;
     });
   }
-  /* 지금 고른 도시+시대의 코스. 모든 도시에 코스가 있어 실제로는 항상 있습니다 */
-  function course() { return state.city ? (COURSES[state.city + '_' + state.era] || null) : null; }
+  /* 도시+시대의 기본 코스(코스 1). 대부분의 도시는 이 하나뿐입니다 */
+  function baseCourse() { return state.city ? (COURSES[state.city + '_' + state.era] || null) : null; }
+  /* 지금 고른 코스. altCourses가 있는 코스에서만 state.course가 코스 2를 고릅니다 */
+  function course() {
+    var c = baseCourse();
+    if (!c) return null;
+    if (state.course && state.course !== 'c1' && c.altCourses) {
+      for (var i = 0; i < c.altCourses.length; i++) {
+        if (c.altCourses[i].id === state.course) return c.altCourses[i];
+      }
+    }
+    return c;
+  }
+  /* 도장 키에 붙는 코스 꼬리표 — 코스 2 명소만 'c2'가 붙고 코스 1은 예전 키 그대로입니다 */
+  var _spotTags = null;
+  function spotTag(spotId) {
+    if (!_spotTags) {
+      _spotTags = {};
+      Object.keys(COURSES).forEach(function (k) {
+        var co = COURSES[k];
+        co.spots.forEach(function (sp) { _spotTags[sp.id] = co.tag || ''; });
+        (co.altCourses || []).forEach(function (alt) {
+          alt.spots.forEach(function (sp) { _spotTags[sp.id] = alt.tag || ''; });
+        });
+      });
+    }
+    return _spotTags[spotId] === undefined ? '' : _spotTags[spotId];
+  }
   function curSpots() { var c = course(); return c ? c.spots : []; }
   function curStays() { var c = course(); return c ? c.stays : []; }
   function curNear() { var c = course(); return (c && c.near) ? c.near : []; }
@@ -7237,10 +7690,17 @@
     return list[0];
   }
   function spotById(id) {
+    /* 코스 1 명소를 먼저 찾고, 없으면 altCourses(코스 2)까지 봅니다 */
     var keys = Object.keys(COURSES);
     for (var k = 0; k < keys.length; k++) {
       var list = COURSES[keys[k]].spots;
       for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
+    }
+    for (var k2 = 0; k2 < keys.length; k2++) {
+      var alts = COURSES[keys[k2]].altCourses || [];
+      for (var a = 0; a < alts.length; a++) {
+        for (var j = 0; j < alts[a].spots.length; j++) if (alts[a].spots[j].id === id) return alts[a].spots[j];
+      }
     }
     return null;
   }
@@ -7268,10 +7728,12 @@
     return (c ? c + '-' : '') + sid;
   }
   function stampKey(spotId, idx, cityId, eraId) {
-    return 'ht_stamp_' + (cityId || state.city || '') + '_' + (eraId || state.era || '') + '_' + spotId + '_' + idx;
+    var t = spotTag(spotId);
+    return 'ht_stamp_' + (cityId || state.city || '') + '_' + (eraId || state.era || '') + (t ? '_' + t : '') + '_' + spotId + '_' + idx;
   }
   function ansKey(spotId, idx, cityId, eraId) {
-    return 'ht_ans_' + (cityId || state.city || '') + '_' + (eraId || state.era || '') + '_' + spotId + '_' + idx;
+    var t = spotTag(spotId);
+    return 'ht_ans_' + (cityId || state.city || '') + '_' + (eraId || state.era || '') + (t ? '_' + t : '') + '_' + spotId + '_' + idx;
   }
 
   function read(k) {
@@ -7284,7 +7746,9 @@
   /* 예전 도장을 새 키로 옮깁니다.
      - v1.0: ht_stamp_cheonma_0 (도시 구분 없음)
      - v1.1: ht_stamp_suwon-haenggung_0 (도시만 구분)
-     - v1.2: ht_stamp_gyeongju_three_cheonma_0 (도시 + 시대) */
+     - v1.2: ht_stamp_gyeongju_three_cheonma_0 (도시 + 시대)
+     - v1.3: ht_stamp_seoul_joseon_c2_seoul-jongmyo_0 (코스 2 명소만 코스 꼬리표가 붙습니다.
+       코스 1 명소의 키는 v1.2 그대로라 기존 도장이 그대로 살아 있습니다.) */
   function migrateStamps() {
     var keys = Object.keys(COURSES);
     for (var k = 0; k < keys.length; k++) {
@@ -7392,6 +7856,75 @@
     $('#spotList').innerHTML = curSpots().map(spotCardHtml).join('') + finalCardHtml();
   }
 
+  /* ---------- 추천 코스 1 · 2 전환 (altCourses가 있는 코스에서만 보입니다) ---------- */
+  function renderCourseSwitch() {
+    var c = baseCourse();
+    var box = $('#courseSwitch');
+    if (!c || !c.altCourses || !c.altCourses.length) {
+      box.innerHTML = '';
+      box.hidden = true;
+      return;
+    }
+    var opts = [{ id: 'c1', label: c.courseLabel || '코스 1', name: c.courseName || '', spots: c.spots }].concat(c.altCourses);
+    box.innerHTML = '<span class="cs-label">추천 코스</span>' + opts.map(function (o) {
+      return '<button class="cs-pill" type="button" data-course="' + esc(o.id) + '" aria-pressed="' + (state.course === o.id) + '">' +
+        '<span class="cs-n">' + esc(o.label) + '</span>' +
+        (o.name ? '<span class="cs-t">' + esc(o.name) + '</span>' : '') +
+        '<span class="cs-c">' + o.spots.length + '곳</span></button>';
+    }).join('');
+    box.hidden = false;
+  }
+
+  /* ---------- 하단 접이식: 이 지역·시대의 전체 역사 관람지 ---------- */
+  function renderAllSpots() {
+    var c = baseCourse();
+    var box = $('#allSpotsBox');
+    var list = (c && c.allSpots) ? c.allSpots : null;
+    if (!list || !list.length) {
+      box.hidden = true;
+      $('#allList').innerHTML = '';
+      return;
+    }
+    var BADGE = { c1: '코스 1', c2: '코스 2', x: '추가 명소' };
+    var firstShow = box.hidden;
+    $('#allTitle').textContent = '📚 ' + c.regionLabel + ' · ' + c.eraLabel + ' 전체 역사 관람지 더보기';
+    $('#allCount').textContent = list.length + '곳';
+    $('#allList').innerHTML = list.map(function (sp) {
+      var tag = sp.tag || 'x';
+      var mapUrl = 'https://map.kakao.com/link/search/' + encodeURIComponent(sp.name + ' ' + c.regionLabel);
+      return '<div class="as-item">' +
+        '<div class="as-line">' +
+          '<span class="as-badge ' + esc(tag) + '">' + esc(BADGE[tag] || '추가 명소') + '</span>' +
+          '<b class="as-name">' + esc(sp.name) + '</b>' +
+          '<span class="as-year">' + esc(sp.year) + '</span>' +
+        '</div>' +
+        '<p class="as-desc">' + esc(sp.desc) + '</p>' +
+        '<p class="as-info">' + esc(sp.info) + '</p>' +
+        '<div class="as-acts">' +
+          (sp.spotId ? '<button class="as-open" type="button" data-spot-open="' + esc(sp.spotId) + '">3분 이야기 · 퀴즈</button>' : '') +
+          '<a class="as-map" href="' + esc(mapUrl) + '" target="_blank" rel="noopener">🗺️ 카카오맵</a>' +
+        '</div>' +
+      '</div>';
+    }).join('') +
+      '<p class="as-fine">관람료·관람시간은 2026년 12월 궁능유적본부·서울시 안내 기준이에요. 공휴일에는 휴관일이 다음 날로 바뀔 수 있으니 떠나기 전에 확인해 주세요.</p>';
+    box.hidden = false;
+    if (firstShow || $('#allList').hidden) {
+      $('#allList').hidden = true;
+      var tg = $('#allToggle');
+      tg.setAttribute('aria-expanded', 'false');
+      tg.classList.remove('open');
+    }
+  }
+
+  /* 고른 코스가 이 도시·시대에 없으면 코스 1으로 돌아갑니다 */
+  function fixCourse() {
+    var c = baseCourse();
+    if (!c || !c.altCourses || !c.altCourses.length) { state.course = 'c1'; return; }
+    var ok = (state.course === 'c1');
+    for (var i = 0; i < c.altCourses.length; i++) if (c.altCourses[i].id === state.course) ok = true;
+    if (!ok) state.course = 'c1';
+  }
+
   /* ---------- 총정리 퀴즈 ---------- */
   var finalRun = null;
 
@@ -7404,7 +7937,10 @@
     });
     return out;
   }
-  function bestKey() { return 'ht_best_' + state.city + '_' + state.era; }
+  function bestKey() {
+    var t = state.course && state.course !== 'c1' ? '_' + state.course : '';
+    return 'ht_best_' + state.city + '_' + state.era + t;
+  }
   function finalCardHtml() {
     var items = finalItems();
     if (!items.length) return '';
@@ -7532,11 +8068,13 @@
     $('#heroTitle').innerHTML = '역탐<span class="dot">.</span>';
     $('#heroSub').textContent = '그때 그곳, 역사탐험';
     if (c) {
-      $('#heroCourse').innerHTML = esc(c.regionLabel) + ' · ' + esc(c.eraLabel) + ' · 연대순 ' + c.spots.length + '곳';
+      $('#heroCourse').innerHTML = esc(c.regionLabel) + ' · ' + esc(c.eraLabel) +
+        (c.courseLabel && baseCourse() && baseCourse().altCourses ? ' · ' + esc(c.courseLabel) : '') +
+        ' · 연대순 ' + c.spots.length + '곳';
       $('#heroNote').textContent = c.heroSub;
       $('#heroNote').hidden = false;
       $('#tlTitle').innerHTML = esc(c.head) + ' <span class="cnt">' + c.spots.length + '곳</span>';
-      $('#courseSrc').innerHTML = '<b>자료 확인</b> 2026.12.14 · 역탐 v1.2<br />' +
+      $('#courseSrc').innerHTML = '<b>자료 확인</b> 2026.12.14 · 역탐 v1.3<br />' +
         c.src.join('<br />') +
         '<br />가격과 영업시간은 바뀌 수 있어요. 떠나기 전에 한 번 더 확인해 주세요.' +
         '<br />맛집·숙소 예약과 길찾기는 외부 예약처·지도로 이어지며, 사업자 제휴로 더 넓힐 수 있는 구조입니다.';
@@ -7553,6 +8091,8 @@
     $('#seasonBar').hidden = on;
     $('#seasonLine').hidden = on;
     $('#actionbar').hidden = on;
+    $('#courseSwitch').hidden = on || $('#courseSwitch').innerHTML === '';
+    $('#allSpotsBox').hidden = on || !$('#allList').innerHTML;
     if (!on) return;
     closeSheet();
     if (!state.city) {
@@ -7562,10 +8102,13 @@
   }
 
   function renderAll() {
+    fixCourse();
     renderHero();
+    renderCourseSwitch();
     renderSeasonStrip();
     renderSeasonLine();
     renderTimeline();
+    renderAllSpots();
     renderStamps();
     renderEmpty();
   }
@@ -7995,6 +8538,28 @@
       return;
     }
 
+    var csBtn = t.closest('[data-course]');
+    if (csBtn) {
+      var csId = csBtn.getAttribute('data-course');
+      if (state.course === csId) return;
+      state.course = csId;
+      renderAll();
+      saveView();
+      var csCo = course();
+      if (csCo) toast((csCo.courseLabel || '코스') + ' · ' + (csCo.courseName || '') + ' 코스로 바꿨어요 — 도장은 코스별로 따로 모여요');
+      return;
+    }
+
+    var allTg = t.closest('#allToggle');
+    if (allTg) {
+      var allBody = $('#allList');
+      var opening = allBody.hidden;
+      allBody.hidden = !opening;
+      allTg.setAttribute('aria-expanded', opening ? 'true' : 'false');
+      if (opening) allTg.classList.add('open'); else allTg.classList.remove('open');
+      return;
+    }
+
     var chip = t.closest('[data-kind]');
     if (chip) {
       if (chip.hasAttribute('data-eats')) {
@@ -8228,7 +8793,7 @@
   function saveView() {
     try {
       window.sessionStorage.setItem('ht_view',
-        state.season + '|' + state.city + '|' + state.era + '|' + state.group + '|' + state.mood);
+        state.season + '|' + state.city + '|' + state.era + '|' + state.group + '|' + state.mood + '|' + state.course);
     } catch (e) {}
   }
 
@@ -8253,6 +8818,9 @@
 
     /* 이 도시에 없는 시대를 기억하고 있었다면 그 도시의 코스 시대로 맞춥니다 */
     if (!COURSES[state.city + '_' + state.era]) state.era = city.era;
+
+    /* 코스 2가 없는 도시·시대로 넘어왔다면 코스 1으로 돌아갑니다 */
+    fixCourse();
   }
 
   function boot() {
@@ -8265,6 +8833,7 @@
         if (parts[2]) state.era = parts[2];
         if (parts[3]) state.group = parts[3];
         if (parts[4]) state.mood = parts[4];
+        if (parts[5]) state.course = parts[5];
       }
     } catch (e) {}
     normalizeState();
