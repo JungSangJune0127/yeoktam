@@ -1106,6 +1106,40 @@
   .map-row .mr-dist { flex: 0 0 auto; font-size: 10px; font-weight: 800; color: var(--ink-3); }
   .map-row.sel .mr-dist { color: var(--red); }
 
+  /* ================= v2.2 — 시대순 / 동선최적 ================= */
+  .route-row {
+    display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+    margin: 0 0 9px;
+  }
+  .route-row[hidden] { display: none; }
+  .route-row .rr-label { flex: 0 0 auto; font-size: 10px; font-weight: 800; letter-spacing: .04em; color: var(--ink-3); }
+  .route-seg {
+    flex: 0 0 auto; appearance: none; font-family: inherit; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 4px;
+    font-size: 11.5px; font-weight: 800; color: var(--ink-2);
+    background: var(--card); border: 1px solid var(--line);
+    border-radius: 999px; padding: 4px 10px; min-height: 34px;
+    transition: transform .12s ease, background .15s ease, color .15s ease;
+  }
+  .route-seg:active { transform: scale(0.97); }
+  .route-seg[aria-pressed="true"] { background: var(--giwa); border-color: var(--giwa); color: var(--on-accent); }
+  .rr-note { flex: 1 1 100%; font-size: 10.5px; line-height: 1.5; color: var(--ink-3); }
+  .rr-note b { color: var(--ink-2); font-weight: 900; }
+  .map-dist {
+    margin: 8px 0 0; padding: 8px 11px; border-radius: 11px;
+    border: 1px solid var(--line); background: var(--card-2);
+    font-size: 11px; line-height: 1.55; color: var(--ink-2);
+  }
+  .map-dist b { color: var(--ink); font-weight: 900; }
+  .map-dist .save { color: var(--red); font-weight: 900; }
+  .tl-who { display: flex; align-items: center; gap: 5px; min-width: 0; }
+  .tl-seq {
+    flex: 0 0 auto; width: 17px; height: 17px; border-radius: 50%;
+    background: var(--giwa); color: var(--on-accent);
+    font-family: 'Jua', sans-serif; font-size: 10px; font-weight: 900;
+    display: grid; place-items: center; line-height: 1;
+  }
+
 </style>
 </head>
 <body>
@@ -1169,6 +1203,7 @@
         <span class="mc-body"><b>코스 지도</b><i id="mapCtaSub">명소 4곳 동선을 지도로 한눈에</i></span>
         <span class="mc-go" aria-hidden="true">›</span>
       </button>
+      <div class="route-row" id="routeRow" role="group" aria-label="명소 보는 순서"></div>
       <div class="timeline" id="spotList"></div>
 
       <section class="allsection" id="allSpotsBox" hidden>
@@ -1190,7 +1225,7 @@
       </div>
 
       <footer class="src" id="courseSrc">
-        <b>자료 확인</b> 2026.12.15 · 역탐 v2.1<br />
+        <b>자료 확인</b> 2026.12.15 · 역탐 v2.2<br />
         <a class="contact-link" href="mailto:lieberion0427@gmail.com?subject=%5B%EC%97%AD%ED%83%90%20%EB%AC%B8%EC%9D%98%5D%20" data-contact>✉️ 오류 제보 · 제휴 문의</a>
       </footer>
     </div>
@@ -7800,6 +7835,9 @@
   };
 
   /* =========================================================
+     v2.2 — 지도 [시대순 / 동선최적] 전환. 동선최적은 Haversine 직선거리 합이
+     가장 짧은 순서를 계산해(4곳이면 24가지 전부) 핀 번호·연결선·메인 명소
+     카드 순서를 같이 바꿉니다. 서울·조선 코스 2 네 곳 좌표도 채웠습니다.
      v2.1 — 코스 지도(번호 핀·동선) 추가. 13개 도시 × 5개 시대 = 코스 65개.
      v2.0 — 13개 도시 × 5개 시대 = 코스 65개.
      batch1~4 로 만든 44개 코스를 JSON 그대로 옮겨 왔습니다.
@@ -8020,6 +8058,10 @@
     "seoul-changdeok": [37.58277, 126.99132],
     "seoul-gyeongbok": [37.58085, 126.97685],
     "seoul-hanyang": [37.58064, 127.01074],
+    "seoul-sajik": [37.575579, 126.967689],
+    "seoul-jongmyo": [37.574631, 126.993816],
+    "seoul-changgyeong": [37.578815, 126.99493],
+    "seoul-deoksu": [37.565886, 126.974902],
     "seoulgoryeo-gyeongcheonsa": [37.52385, 126.98047],
     "seoulgoryeo-jingwan": [37.63814, 126.94658],
     "seoulgoryeo-samcheon": [37.6416, 126.95134],
@@ -8348,17 +8390,20 @@
   }
 
   /* ---------- timeline ---------- */
-  function spotCardHtml(spot) {
+  function spotCardHtml(spot, seq) {
     var done = spotStamps(spot);
     var total = spot.quiz.length;
     var dots = spot.quiz.map(function (_, i) {
       return '<i class="mdot' + (read(stampKey(spot.id, i)) === '1' ? ' on' : '') + '"></i>';
     }).join('');
     return '<button class="tl-card' + (done >= total ? ' sealed' : '') + '" type="button" data-spot-open="' + spot.id + '"' +
-        ' aria-label="' + esc(spot.year + ' ' + spot.name + ' — ' + spot.summary + ', 도장 ' + done + '/' + total + ', 상세 보기') + '">' +
+        ' aria-label="' + esc((seq ? '동선 ' + seq + '번째, ' : '') + spot.year + ' ' + spot.name + ' — ' + spot.summary + ', 도장 ' + done + '/' + total + ', 상세 보기') + '">' +
       '<span class="tl-year" aria-hidden="true">' + esc(spot.yearShort) + '</span>' +
       '<span class="tl-top">' +
-        '<span class="tl-person">' + esc(spot.cardPerson || spot.person) + '</span>' +
+        '<span class="tl-who">' +
+          (seq ? '<span class="tl-seq" aria-hidden="true">' + seq + '</span>' : '') +
+          '<span class="tl-person">' + esc(spot.cardPerson || spot.person) + '</span>' +
+        '</span>' +
         '<span class="tl-stamps" aria-hidden="true">' + dots + '<span class="tl-st">' + done + '/' + total + '</span></span>' +
       '</span>' +
       '<span class="tl-name">' + esc(spot.name) + '</span>' +
@@ -8368,7 +8413,13 @@
   }
 
   function renderTimeline() {
-    $('#spotList').innerHTML = curSpots().map(spotCardHtml).join('') + finalCardHtml();
+    /* 동선최적을 고른 뒤에는 카드 순서도 1→2→3→4 동선 순서로 보여 줍니다.
+       도장·퀴즈 저장 키는 spot.id 기반이라 순서가 바뀌어도 그대로예요. */
+    var list = routeSpots(curSpots());
+    var seqOn = (routeMode === 'opt');
+    $('#spotList').innerHTML = list.map(function (sp, i) {
+      return spotCardHtml(sp, seqOn ? (i + 1) : 0);
+    }).join('') + finalCardHtml();
   }
 
   /* ---------- 추천 코스 1 · 2 전환 (altCourses가 있는 코스에서만 보입니다) ---------- */
@@ -8589,9 +8640,10 @@
       $('#heroNote').textContent = c.heroSub;
       $('#heroNote').hidden = false;
       $('#tlTitle').innerHTML = esc(c.head) + ' <span class="cnt">' + c.spots.length + '곳</span>';
-      $('#mapCtaSub').textContent = esc(c.regionLabel) + ' ' + c.spots.length + '곳 동선을 지도에서 한눈에';
+      $('#mapCtaSub').textContent = esc(c.regionLabel) + ' ' + c.spots.length + '곳 동선을 지도에서 한눈에 · ' +
+        (routeMode === 'opt' ? '지금은 동선최적 순서' : '지금은 시대순');
       $('#mapCta').setAttribute('aria-label', c.regionLabel + ' ' + c.eraLabel + ' 코스 지도 열기');
-      $('#courseSrc').innerHTML = '<b>자료 확인</b> 2026.12.15 · 역탐 v2.1<br />' +
+      $('#courseSrc').innerHTML = '<b>자료 확인</b> 2026.12.15 · 역탐 v2.2<br />' +
         c.src.join('<br />') +
         '<br />가격과 영업시간은 바뀌 수 있어요. 떠나기 전에 한 번 더 확인해 주세요.' +
         '<br />맛집·숙소 예약과 길찾기는 외부 예약처·지도로 이어지며, 사업자 제휴로 더 넓힐 수 있는 구조입니다.' +
@@ -8626,6 +8678,7 @@
     renderSeasonStrip();
     renderSeasonLine();
     renderTimeline();
+    renderRouteRow();
     renderAllSpots();
     renderStamps();
     renderEmpty();
@@ -8710,6 +8763,7 @@
      ========================================================= */
   var MAP_W = 344, MAP_H = 320;   /* 그리는 기준 크기 (viewBox) */
   var mapSelId = null;
+  var routeMode = 'era';   /* 'era' = 시대순, 'opt' = 동선최적 (localStorage ht_route_mode) */
 
   function geoOf(spot) {
     var g = spot ? SPOT_GEO[spot.id] : null;
@@ -8729,6 +8783,180 @@
     if (k < 1) return Math.max(10, Math.round(k * 1000 / 10) * 10) + 'm';
     if (k < 10) return String(Math.round(k * 10) / 10).replace(/\.0$/, '') + 'km';
     return Math.round(k) + 'km';
+  }
+
+  /* =========================================================
+     v2.2 — 시대순 / 동선최적.
+     시대순은 이야기가 흐르는 순서지만, 지도 위에서는 핑퐁처럼
+     오갈 수 있습니다. 그래서 명소들의 순서를 모두 따져 직선
+     이동거리 합이 가장 짧은 순서(동선최적)를 따로 계산합니다.
+     ========================================================= */
+  function routeOrderFit(list) {
+    var pts = [], i, sp, g, out = [];
+    list = list || [];
+    for (i = 0; i < list.length; i++) {
+      sp = list[i];
+      g = geoOf(sp);
+      if (g) pts.push({ sp: sp, g: g, i: i });
+    }
+    if (pts.length < 3) return list.slice();
+    var n = pts.length, best = null, bestD = Infinity, used = [], cur = [];
+
+    function dist(a, b) { return geoKm(pts[a].g, pts[b].g); }
+    /* 거리가 같으면(정·역방향은 늘 같습니다) 시대순이 더 앞선 곳에서 출발하는 쪽 */
+    function better(seq, d) {
+      if (!best) return true;
+      if (d < bestD - 1e-9) return true;
+      if (d > bestD + 1e-9) return false;
+      for (var k = 0; k < seq.length; k++) {
+        if (pts[seq[k]].i !== pts[best[k]].i) return pts[seq[k]].i < pts[best[k]].i;
+      }
+      return false;
+    }
+    function take(seq, d) { best = seq.slice(); bestD = d; }
+
+    if (n <= 8) {
+      /* 4곳이면 24가지, 8곳까지는 전부 따져 봅니다 */
+      (function walk(d) {
+        if (cur.length === n) { if (better(cur, d)) take(cur, d); return; }
+        for (var k = 0; k < n; k++) {
+          if (used[k]) continue;
+          var add = cur.length ? dist(cur[cur.length - 1], k) : 0;
+          if (best && d + add > bestD + 1e-9) continue;
+          used[k] = 1; cur.push(k);
+          walk(d + add);
+          cur.pop(); used[k] = 0;
+        }
+      })(0);
+    } else {
+      /* 9곳 이상은 출발점마다 '가장 가까운 곳부터'로 한 번씩 */
+      for (var s = 0; s < n; s++) {
+        var seq = [s], left = [], d2 = 0, at = s;
+        for (i = 0; i < n; i++) if (i !== s) left.push(i);
+        while (left.length) {
+          var bi = 0, bd = Infinity;
+          for (i = 0; i < left.length; i++) {
+            var dd = dist(at, left[i]);
+            if (dd < bd) { bd = dd; bi = i; }
+          }
+          d2 += bd; at = left[bi]; seq.push(at); left.splice(bi, 1);
+        }
+        if (better(seq, d2)) take(seq, d2);
+      }
+    }
+    for (i = 0; i < best.length; i++) out.push(pts[best[i]].sp);
+    /* 좌표를 모르는 명소는 시대순 그대로 뒤에 붙입니다 */
+    for (i = 0; i < list.length; i++) if (out.indexOf(list[i]) < 0) out.push(list[i]);
+    return out;
+  }
+
+  /* 순서대로 이어 걸었을 때의 직선거리 합(km) */
+  function routeKm(list) {
+    var t = 0, prev = null;
+    (list || []).forEach(function (sp) {
+      var g = geoOf(sp);
+      if (!g) return;
+      if (prev) t += geoKm(prev, g);
+      prev = g;
+    });
+    return t;
+  }
+
+  function sameOrder(a, b) {
+    if (a.length !== b.length) return false;
+    for (var i = 0; i < a.length; i++) if (a[i] !== b[i]) return false;
+    return true;
+  }
+
+  /* 지금 코스의 시대순 · 동선최적 순서와 직선거리 (코스마다 한 번만 계산) */
+  var _routeCache = { key: '', val: null };
+  function routeStats() {
+    var c = course();
+    if (!c) return null;
+    var key = state.city + '_' + state.era + '_' + (state.course || 'c1');
+    if (_routeCache.key === key) return _routeCache.val;
+    var era = curSpots().slice();
+    var geoN = 0;
+    for (var gi = 0; gi < era.length; gi++) if (geoOf(era[gi])) geoN++;
+    if (geoN < 2) { _routeCache = { key: key, val: null }; return null; }
+    var opt = routeOrderFit(era);
+    var eraKm = routeKm(era), optKm = routeKm(opt);
+    /* 50m 안쪽 차이는 '같은 순서'로 봅니다 — 의미 없이 순서만 바꾸지 않도록 */
+    if (eraKm - optKm < 0.05) { opt = era.slice(); optKm = eraKm; }
+    var val = {
+      era: era, opt: opt, eraKm: eraKm, optKm: optKm,
+      save: eraKm - optKm, same: sameOrder(era, opt)
+    };
+    _routeCache = { key: key, val: val };
+    return val;
+  }
+
+  /* 지금 모드에 맞춘 명소 순서 */
+  function routeSpots(list) {
+    list = list || [];
+    if (routeMode !== 'opt') return list.slice();
+    var st = routeStats();
+    if (st && st.era.length === list.length) return st.opt.slice();
+    return routeOrderFit(list);
+  }
+
+  /* 거리 비교 한 줄 — 지도 안내와 메인 화면이 같이 씁니다 */
+  function routeDistanceText(mode) {
+    var st = routeStats();
+    if (!st || !st.eraKm) return '';
+    var save = st.save;
+    if (mode === 'opt') {
+      if (save > 0.05) return '<b>동선최적</b> 총 직선 ' + fmtKm(st.optKm) + ' · <span class="save">시대순 ' + fmtKm(st.eraKm) + '보다 ' + fmtKm(save) + ' 단축</span>';
+      return '<b>동선최적</b> 총 직선 ' + fmtKm(st.optKm) + ' · 시대순과 같은 최단 순서예요';
+    }
+    if (save > 0.05) return '<b>시대순</b> 총 직선 ' + fmtKm(st.eraKm) + ' · 동선최적으로 바꾸면 <span class="save">' + fmtKm(save) + ' 줄어요</span>';
+    return '<b>시대순</b> 총 직선 ' + fmtKm(st.eraKm) + ' · 이 순서가 이미 최단이에요';
+  }
+
+  function routeSegHtml(withLabel) {
+    return (withLabel ? '<span class="rr-label">보는 순서</span>' : '') +
+      '<button class="route-seg" type="button" data-route-mode="era" aria-pressed="' + (routeMode === 'opt' ? 'false' : 'true') + '">' +
+        '<span aria-hidden="true">⏳</span>시대순</button>' +
+      '<button class="route-seg" type="button" data-route-mode="opt" aria-pressed="' + (routeMode === 'opt' ? 'true' : 'false') + '">' +
+        '<span aria-hidden="true">🧭</span>동선최적</button>';
+  }
+
+  /* 메인 화면 명소 섹션의 [시대순][동선최적] 칩 */
+  function renderRouteRow() {
+    var box = $('#routeRow');
+    if (!box) return;
+    if (!course()) { box.innerHTML = ''; box.hidden = true; return; }
+    box.hidden = false;
+    var txt = routeDistanceText(routeMode);
+    box.innerHTML = routeSegHtml(true) +
+      (txt ? '<span class="rr-note" id="routeNote">' + txt + '</span>' : '');
+    var sub = $('#mapCtaSub');
+    if (sub) {
+      sub.textContent = course().regionLabel + ' ' + curSpots().length + '곳 동선을 지도에서 한눈에 · ' +
+        (routeMode === 'opt' ? '지금은 동선최적 순서' : '지금은 시대순');
+    }
+  }
+
+  /* 모드 전환: 저장 → 메인 카드 순서 → (지도가 열려 있으면) 지도 다시 그리기 */
+  function setRouteMode(mode) {
+    mode = (mode === 'opt') ? 'opt' : 'era';
+    if (mode === routeMode) return;
+    routeMode = mode;
+    write('ht_route_mode', mode);
+    trackEvent('set_route_mode', { mode: mode, city: state.city, era: state.era, course: state.course });
+    renderTimeline();
+    renderRouteRow();
+    var top = stack.length ? stack[stack.length - 1] : null;
+    if (top && top.kind === 'map') {
+      var body = $('#sheetBody'), st = body ? body.scrollTop : 0;
+      renderSheet(false);
+      if (body) {
+        body.scrollTop = st;
+        /* 다시 그린 높이가 잡힌 뒤에 한 번 더 — 전환해도 보던 곡이 그대로 */
+        window.requestAnimationFrame(function () { body.scrollTop = st; });
+      }
+    }
+    toast(mode === 'opt' ? '🧭 동선최적 — 가장 짧게 도는 순서로 바꿨어요' : '⏳ 시대순 — 연대 순서로 돌아왔어요');
   }
 
   /* 핀이 겹치면(도심 3곳 + 외곽 1곳 같은 코스) 서로 밀어내 최소 간격을 만듭니다.
@@ -8766,13 +8994,14 @@
 
   /* 코스 명소를 지도 좌표로. 위도를 보정한 등장방형 투영이라
      도시 규모(수십 km)에서는 실제 모양과 1% 안쪽으로 같습니다. */
-  function mapLayout(spots) {
+  function mapLayout(spots, renumber) {
     var pts = [], i, sp, g;
     for (i = 0; i < spots.length; i++) {
       sp = spots[i];
       g = geoOf(sp);
       if (!g) continue;
-      pts.push({ spot: sp, no: sp.no || (pts.length + 1), g: g, km: null });
+      /* 동선최적일 때는 핀 번호를 방문 순서(1→2→3→4)로 새로 맵니다 */
+      pts.push({ spot: sp, no: renumber ? (pts.length + 1) : (sp.no || (pts.length + 1)), g: g, km: null });
     }
     if (!pts.length) return null;
     var lat0 = 0;
@@ -8882,12 +9111,12 @@
     return 'https://map.kakao.com/link/search/' + encodeURIComponent(spot.name + ' ' + city);
   }
 
-  function mapInfoHtml(id) {
+  function mapInfoHtml(id, no) {
     var sp = spotById(id);
     if (!sp) return '';
     return '<div class="map-info">' +
         '<div class="mi-head">' +
-          '<span class="mi-no" aria-hidden="true">' + (sp.no || '·') + '</span>' +
+          '<span class="mi-no" aria-hidden="true">' + (no || sp.no || '·') + '</span>' +
           '<div class="mi-tt"><b>' + esc(sp.name) + '</b>' +
             '<span>' + esc(sp.year) + ' · ' + esc(sp.era) + '</span></div>' +
         '</div>' +
@@ -8899,15 +9128,15 @@
       '</div>';
   }
 
-  function mapRowsHtml(spots, selId) {
+  function mapRowsHtml(spots, selId, renumber) {
     var prev = null, out = '';
-    spots.forEach(function (sp) {
+    spots.forEach(function (sp, i) {
       var g = geoOf(sp);
       var d = (g && prev) ? geoKm(prev, g) : null;
       if (g) prev = g;
       var on = (sp.id === selId);
       out += '<button class="map-row' + (on ? ' sel' : '') + '" type="button" data-map-row="' + esc(sp.id) + '" aria-pressed="' + (on ? 'true' : 'false') + '">' +
-          '<span class="mr-no" aria-hidden="true">' + (sp.no || '·') + '</span>' +
+          '<span class="mr-no" aria-hidden="true">' + (renumber ? (i + 1) : (sp.no || '·')) + '</span>' +
           '<span class="mr-body"><b>' + esc(sp.name) + '</b>' +
             '<i>' + esc(sp.yearShort + ' · ' + sp.summary) + '</i></span>' +
           '<span class="mr-dist">' + (d === null ? '출발' : '직선 ' + fmtKm(d)) + '</span>' +
@@ -8919,30 +9148,37 @@
   function viewMap() {
     var c = course();
     if (!c) return '';
-    var spots = c.spots;
+    var renumber = (routeMode === 'opt');
+    var spots = routeSpots(c.spots);
     var lay = null;
-    try { lay = mapLayout(spots); } catch (e) { lay = null; }
-    var selId = null, i;
+    try { lay = mapLayout(spots, renumber); } catch (e) { lay = null; }
+    var selId = null, i, selNo = null;
     for (i = 0; i < spots.length; i++) if (spots[i].id === mapSelId) selId = mapSelId;
     if (!selId && spots.length) selId = spots[0].id;
     mapSelId = selId;
+    for (i = 0; i < spots.length; i++) if (spots[i].id === selId) selNo = renumber ? (i + 1) : (spots[i].no || i + 1);
 
+    var distText = routeDistanceText(routeMode);
     var head = '<h2 id="sheetTitle">🗺️ 코스 지도</h2>' +
-      '<p class="sheet-sub">' + esc(c.regionLabel) + ' · ' + esc(c.eraLabel) + ' · 명소 ' + spots.length + '곳을 순서대로</p>';
+      '<p class="sheet-sub">' + esc(c.regionLabel) + ' · ' + esc(c.eraLabel) + ' · 명소 ' + spots.length + '곳을 ' +
+        (renumber ? '동선최적 순서로' : '시대 순서로') + '</p>' +
+      '<div class="route-row" id="mapRouteRow" role="group" aria-label="지도에서 보는 순서">' + routeSegHtml(false) + '</div>' +
+      (distText ? '<p class="map-dist" id="mapDist">' + distText + '</p>' : '');
 
     if (!lay) {
       return head +
         '<p class="map-note">이 코스의 명소 좌표를 아직 확인하지 못해 지도를 그리지 못했어요. 아래 목록과 명소 카드로 확인해 주세요.</p>' +
-        '<div class="map-list">' + mapRowsHtml(spots, selId) + '</div>';
+        '<div class="map-list">' + mapRowsHtml(spots, selId, renumber) + '</div>';
     }
 
     return head +
       '<div class="map-wrap">' +
         '<div class="map-frame" id="mapStage">' + mapSvgHtml(lay, selId) + '</div>' +
-        '<p class="map-legend"><b>점선</b> = 이동 순서 · 숫자는 위 핀과 같아요 · 거리는 두 지점 사이 <b>직선거리</b>예요.' +
+        '<p class="map-legend"><b>점선</b> = ' + (renumber ? '동선최적 이동 순서' : '이동 순서') +
+          ' · 숫자는 위 핀과 같아요 · 거리는 두 지점 사이 <b>직선거리</b>예요.' +
           (lay.adjusted ? ' 핀 간격은 겹치지 않게 조금 조정했어요.' : '') + '</p>' +
-        '<div id="mapInfo">' + mapInfoHtml(selId) + '</div>' +
-        '<div class="map-list">' + mapRowsHtml(spots, selId) + '</div>' +
+        '<div id="mapInfo">' + mapInfoHtml(selId, selNo) + '</div>' +
+        '<div class="map-list">' + mapRowsHtml(spots, selId, renumber) + '</div>' +
         '<p class="map-note">핀을 누르면 그 명소의 이야기와 길찾기가 열려요. 실제 도로 안내는 <b>[길찾기]</b>에서 카카오맵으로 이어집니다.</p>' +
       '</div>';
   }
@@ -8952,12 +9188,16 @@
     var c = course();
     if (!c) return;
     mapSelId = id;
+    var renumber = (routeMode === 'opt');
+    var spots = routeSpots(c.spots);
     var lay = null;
-    try { lay = mapLayout(c.spots); } catch (e) { lay = null; }
+    try { lay = mapLayout(spots, renumber); } catch (e) { lay = null; }
     var stage = $('#mapStage');
     if (stage && lay) stage.innerHTML = mapSvgHtml(lay, id);
     var info = $('#mapInfo');
-    if (info) info.innerHTML = mapInfoHtml(id);
+    var selNo = null;
+    for (var i = 0; i < spots.length; i++) if (spots[i].id === id) selNo = renumber ? (i + 1) : (spots[i].no || i + 1);
+    if (info) info.innerHTML = mapInfoHtml(id, selNo);
     $$('.map-row').forEach(function (row) {
       var on = row.getAttribute('data-map-row') === id;
       if (on) row.classList.add('sel'); else row.classList.remove('sel');
@@ -9536,6 +9776,10 @@
       return;
     }
 
+    /* [⏳ 시대순] [🧭 동선최적] — 지도 안과 메인 화면의 같은 칩이 같이 바뀝니다 */
+    var routeBtn = t.closest('[data-route-mode]');
+    if (routeBtn) { setRouteMode(routeBtn.getAttribute('data-route-mode')); return; }
+
     var mapPin = t.closest('[data-map-pin]');
     if (mapPin) { mapSelect(mapPin.getAttribute('data-map-pin')); return; }
     var mapRow = t.closest('[data-map-row]');
@@ -9735,6 +9979,8 @@
     } catch (e) {}
     normalizeState();
     migrateStamps();
+    /* 지도에서 고른 [시대순 / 동선최적]은 기기에 남겨 둡니다 */
+    try { routeMode = (read('ht_route_mode') === 'opt') ? 'opt' : 'era'; } catch (e) { routeMode = 'era'; }
 
     renderChips();
     renderAll();
